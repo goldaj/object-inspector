@@ -12,7 +12,7 @@ La dernière édition publiée a été annoncée avec 16 familles d'objets, 80 d
 
 ## État du dépôt
 
-Ce dépôt est destiné à devenir la source de vérité de l'application. **Import du véritable code source, des assets et du build original : en attente.** Le dépôt Sites historique n'est pas accessible depuis la session d'initialisation GitHub. Les documents présents ne constituent ni un export du jeu ni une nouvelle version jouable.
+**Export de l'édition 3 disponible.** Le code, les médias et le livrable reprennent la révision Site `5b66c2922997d4c107809884732ed02610616e65`. La configuration privée d'hébergement n'est pas exportée. La copie ne redéploie pas le Site et ne change pas les règles de jeu.
 
 - [Instructions pour les agents](AGENTS.md)
 - [Conception du jeu et backlog](docs/game-design.md)
@@ -24,3 +24,25 @@ Ce dépôt est destiné à devenir la source de vérité de l'application. **Imp
 Observation et déduction plutôt que lecture ou multiplication de suspects. Une expérience tactile fluide, un objet crédible et riche en détails, un ton chaleureux, aucune horreur. Les cinq niveaux doivent changer la complexité du raisonnement, non la charge de lecture.
 
 Le statut des fonctionnalités est précisé dans le backlog. Ne pas annoncer une modification du jeu publié avant build, tests et déploiement vérifiés.
+
+## Jouer localement
+
+Depuis la racine du dépôt :
+
+```sh
+python3 -m http.server 8000 --directory dist
+```
+
+Ouvrir http://localhost:8000. Il faut servir les fichiers en HTTP, et non ouvrir `index.html` avec `file://`, car le jeu utilise des modules JavaScript et un service worker.
+
+## Livrable web
+
+Télécharger [quai13-edition3-web.zip](releases/quai13-edition3-web.zip) et extraire l’archive. Servir son dossier racine avec `python3 -m http.server 8000`. L’archive peut également être déposée sur un hébergement HTTPS de fichiers statiques. Ce n’est ni un APK ni un paquet natif iOS.
+
+## Vérifier et modifier
+
+- `dist/` : code HTML, CSS et JavaScript lisible et médias ; c’est aussi le dossier jouable.
+- `tests/` : tests de logique, de difficulté, de sauvegarde et de gestes.
+- `tools/` : outils auxiliaires de création de rendus.
+
+Avec Node.js 22 ou supérieur : `node --test tests/*.mjs`.

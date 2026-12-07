@@ -31,7 +31,7 @@ Préserver les 16 familles existantes ; vérifier l'inventaire dans le source. F
 ## Backlog
 | ID | Priorité | Statut | Critère d'acceptation |
 | --- | --- | --- | --- |
-| OI-001 | P0 | Bloqué : accès Sites | Importer les sources, assets, données et build authentiques de l'édition 3 ; comparer à l'existant. |
+| OI-001 | P0 | Fait : édition 3 importée | Sources, médias et tests issus de la révision Site ; livrable web vérifié. |
 | OI-002 | P0 | À faire | Max. 3 voyageurs et témoignages courts à tous les niveaux ; adapter toutes les données et le layout. |
 | OI-003 | P0 | À faire | Recalibrer réellement les niveaux 1–5 selon l'échelle ci-dessus. |
 | OI-004 | P0 | Régression à vérifier | Préserver inspection libre, gestes, témoignages immédiats, carnet et reprise ; aucun relevé préalable. |

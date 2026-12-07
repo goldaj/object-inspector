@@ -7,8 +7,16 @@
 - Archive historique utilisée pour publication : quai13-edition3-deployment.tar.gz.
 - Les identifiants et noms ci-dessus sont des références de provenance, pas des fichiers importés ou vérifiés dans ce dépôt.
 
-## État
-Le connecteur Sites et l'archive de déploiement ne sont pas accessibles dans la session d'initialisation GitHub. Le code source original, les assets et le build complet ne sont donc pas encore transférés. Ne pas substituer un nouveau prototype, ni prétendre que le lien web est un fichier livrable autonome.
+## État de la migration
+
+Les fichiers statiques de la révision Site `5b66c2922997d4c107809884732ed02610616e65` ont été récupérés depuis son dépôt source. `dist/` contient les sources JavaScript, HTML et CSS et les médias de l'édition 3, inchangés. `tests/` et `tools/` proviennent de la même révision. La configuration d'hébergement propre à Site a été exclue et le Site privé n'a pas été modifié.
+
+- [Livrable web de l'édition 3](../releases/quai13-edition3-web.zip), 470 402 octets.
+- SHA-256 : `2526d13bd6ab946404c0436d172f9b6f0f41097adf9f4abccaebfd95fea3515b`.
+- Les fichiers du ZIP correspondent octet pour octet à ceux de `dist/`. Il ne s'agit pas de l'archive interne de déploiement, ni d'un APK.
+- Aucune compilation nécessaire. Depuis le dépôt : `python3 -m http.server 8000 --directory dist`. Depuis le ZIP extrait : servir son dossier avec la même commande sans `--directory dist`.
+- Huit tests Node réussis, notamment les gestes tactiles, les sauvegardes et les 80 dossiers de l'édition 3. Références locales des ressources et intégrité du ZIP vérifiées. Pas de test sur téléphone Android physique pour cet import.
+- Les évolutions de difficulté postérieures à l'édition 3 (dont limiter les voyageurs et la lecture) restent au backlog. L'import n'en change aucune.
 
 ## Procédure de reprise
 1. Depuis une session autorisée à accéder au projet Sites, obtenir le dépôt source original et le dernier build réellement publié. Récupérer le commit historique, inventaire des fichiers et assets, données des dossiers, configuration et commandes de compilation.
