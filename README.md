@@ -14,7 +14,7 @@ La dernière édition publiée a été annoncée avec 16 familles d'objets, 80 d
 
 Ce dépôt est destiné à devenir la source de vérité de l'application. **Import du véritable code source, des assets et du build original : en attente.** Le dépôt Sites historique n'est pas accessible depuis la session d'initialisation GitHub. Les documents présents ne constituent ni un export du jeu ni une nouvelle version jouable.
 
-- [Instructions pour les agents](agent.md)
+- [Instructions pour les agents](AGENTS.md)
 - [Conception du jeu et backlog](docs/game-design.md)
 - [Exemples d'énigmes et règles de validation](docs/puzzle-design.md)
 - [Traçabilité du livrable et procédure d'import](docs/delivery.md)
