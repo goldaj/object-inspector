@@ -1,0 +1,26 @@
+# Instructions aux agents — Object Inspector
+
+## Mission
+Maintenir et développer le jeu existant **Quai 13 : Objets trouvés**, jeu d'enquête et d'observation 3D cosy pour mobile dans la gare japonaise fictive d'Aoba. Lire README.md, docs/game-design.md, docs/puzzle-design.md et docs/delivery.md avant tout travail. Les décisions de Jason/Goldaj priment. Ne pas remplacer le jeu par un prototype ou une réécriture sans accord. Importer les sources, assets et livrable authentiques dès que l'accès est rétabli. Ne pas présenter une spécification comme une fonctionnalité livrée.
+
+## Exigences impératives
+- Pas d'horreur. Direction artistique soignée, objets réalistes et détaillés, assets originaux ou aux droits commerciaux vérifiés. Éviter les primitives grossières.
+- Préserver les 16 familles et 80 dossiers de l'édition 3, sous réserve d'inventaire des sources. Cinq difficultés disponibles dès l'accueil. L'ancien Expert de l'édition 2 est la référence minimale du niveau 1.
+- Trois voyageurs maximum par dossier, même en Expert. Une ou deux phrases courtes par personne ; pas d'augmentation systématique du volume de lecture, ni du nombre de voyageurs selon le niveau.
+- Difficulté = subtilité des indices physiques, relations spatiales et raisonnement indirect. Pas de difficulté par friction, questionnaire, texte supplémentaire, indice pixel-invisible ou chronomètre imposé.
+- Tous les témoignages disponibles dès le départ. Inspection libre ; aucune consignation préalable ni ordre imposé. Le joueur choisit lorsqu'il estime avoir trouvé le propriétaire. Pas de liste d'indices révélant où chercher.
+- Rotation au doigt, pincement à deux doigts pour zoom/dézoom autour du point touché, déplacement à deux doigts. Pas de bouton de rotation ou de zoom obligatoire. Préserver le zoom ×5,5 et la sauvegarde/carnet.
+- Personnages visibles avec prénom, nom si utile, apparence cohérente et préférences exprimées. Couleur, style, motif ou accessoire peuvent servir d'indices, sans stéréotypes démographiques. Nom ou initiales cachés sur l'objet peuvent être le seul discriminant.
+- L'Expert doit permettre de déduire une histoire à partir de traces : vis remplacée, soudure inhabituelle, pièce retournée, usure, réparation, etc., parmi de nombreux détails neutres réalistes.
+- Chaque dossier a une seule solution justifiable par des preuves réellement accessibles ; pas d'arbitraire.
+
+## Processus
+1. Inspecter le dépôt, la branche et les changements existants ; ne pas écraser le travail d'autrui. Dépôt public : ne jamais commiter secrets, jetons, données privées ou assets à licence incertaine.
+2. Récupérer et inventorier le code historique avant de modifier l'architecture. Documenter les commandes réellement nécessaires, dépendances, build, assets et licences.
+3. Séparer si possible données des énigmes, rendu, interactions et progression, sans réécriture gratuite. Préserver les identifiants de sauvegarde ou migrer avec tests.
+4. Pour chaque changement, tester la cohérence des dossiers, la solution unique, la visibilité des preuves, le build, le portrait mobile, les gestes tactiles, les erreurs/restitutions et la reprise de partie. Vérifier la difficulté réelle par essais utilisateurs ; tester sur un téléphone Android physique avant de qualifier le produit de commercialisable.
+5. Mettre à jour README et docs, indiquer ce qui est réalisé/à faire et les tests réellement exécutés. Ne jamais prétendre qu'un build est publié sans confirmation.
+6. Préserver le site existant. Une release doit référencer un commit et un livrable reproductible. Utiliser main comme branche stable ; workflow develop à établir après import, sans créer de branche inutile maintenant.
+
+## Priorités
+P0 : importer le vrai jeu ; retirer le surplus de texte et de candidats ; recalibrer les cinq niveaux. P1 : enrichir les objets et les preuves indirectes, portraits, style, couleurs, noms/initiales cachés et validation. P2 : polish mobile, accessibilité, performances et distribution.
