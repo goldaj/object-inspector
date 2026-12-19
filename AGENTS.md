@@ -29,3 +29,6 @@ P0 : importer le vrai jeu ; retirer le surplus de texte et de candidats ; recali
 ## Socle commun des agents
 
 Lorsque le référentiel privé du propriétaire est accessible via un accès autorisé ou une installation locale, charger ses instructions et les skills pertinents à une révision approuvée. Les règles locales, autorisations, branches et validations restent prioritaires. Signaler les accès manquants et ne pas publier de contenu privé. Cette intégration ne constitue pas une autorisation de déploiement, d'opération financière ou d'expérimentation.
+
+## Décision produit du 19 décembre — déduction implicite
+Le propriétaire rejette les énigmes limitées à des affirmations explicitement vérifiables sur l'objet. Concevoir de véritables enquêtes : apparence des personnages, vêtements, accessoires, habitudes et témoignages courts constituent des indices implicites à rapprocher des traces physiques. Prévoir des hypothèses alternatives plausibles et des contre-indices accessibles ; aucune déduction fondée sur stéréotypes. Les niveaux supérieurs exigent des rapprochements indépendants et une histoire causale, pas davantage de texte. Tester unicité logique et visibilité réelle, puis difficulté auprès de joueurs. Ne pas présenter les exemples de conception comme des énigmes jouables.
