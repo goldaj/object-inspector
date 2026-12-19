@@ -2,7 +2,7 @@ import {catalogue, oldCatalogue, newRun, newRound, makeDeck, makeFile} from './d
 import {readProgress as previousProgress} from './progress.js';
 export const storageKey='aoba.quai13.v3';
 const validInt=(x,max)=>Number.isInteger(x)&&x>=0&&x<=max;
-const blank=()=>({version:3,level:1,sound:true,runs:{},album:{},archive:{}});
+const blank=()=>({version:4,level:1,sound:true,runs:{},album:{},archive:{}});
 export const activeRun=state=>state.runs[state.level]??=newRun(state.level);
 export function writeProgress(storage,state){try{storage.setItem(storageKey,JSON.stringify(state));}catch{}}
 function previousEdition(storage){
@@ -27,7 +27,7 @@ function previousEdition(storage){
 }
 export function readProgress(storage){
   let data;try{data=JSON.parse(storage.getItem(storageKey));}catch{}
-  if(data?.version!==3)return previousEdition(storage);
+  if(data?.version!==3&&data?.version!==4)return previousEdition(storage);
   const state=blank();state.level=validInt(data.level-1,4)?data.level:1;state.sound=data.sound!==false;
   for(const [key,entry] of Object.entries(data.album||{})){
     if(catalogue.has(key)&&typeof entry?.name==='string'&&typeof entry?.letter==='string')
@@ -41,9 +41,9 @@ export function readProgress(storage){
     const raw=r.round,c=catalogue.get(r.deck[r.index]);
     if(!c||!raw||!validInt(raw.seed,0xffffffff))continue;
     const file=makeFile(c,raw.seed,!run.replay),validId=id=>validInt(id,file.claims.length-1);
-    const claim=validId(raw.claim)?raw.claim:null;
+    const claim=null;
     const step=claim!==null&&validInt(raw.step,file.partners[claim].length-1)?raw.step:0;
-    run.round={...newRound(),seed:raw.seed,tab:validId(raw.tab)?raw.tab:null,pin:validId(raw.pin)?raw.pin:null,claim,step,
+    run.round={...newRound(),seed:raw.seed,tab:data.version===4&&validId(raw.tab)?raw.tab:null,pin:data.version===4&&validId(raw.pin)?raw.pin:null,claim,step,
       misses:validInt(raw.misses,1000000)?raw.misses:0,delivered:!!raw.delivered&&!!state.album[c.key]};
   }
   return state;
