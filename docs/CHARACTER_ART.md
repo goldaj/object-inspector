@@ -1,0 +1,2 @@
+# Character art
+Temporary SVG portraits across all 80 cases; 40 names plus authored profiles. Replace with original generated fixed 2D portraits when generation is available. Preserve identity and visible evidence, use coherent cosy Japanese station visual style, varied ages and clothing, no demographic stereotypes. Portraits outside compass pilot are decorative, not deductive evidence yet. Future assets must be checked for visual consistency and clue visibility. No generated images claimed.
