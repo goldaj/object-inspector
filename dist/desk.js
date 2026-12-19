@@ -60,6 +60,7 @@ function randomizer(seed){
 export function makeFile(c,seed,original=false){
   const rng=randomizer(seed),n=levels[c.level-1].axes;
   if(c.kind==='compass'&&c.level===5)return compassMystery(c,rng);
+  if(c.kind==='camera'&&c.level===5)return cameraMystery(c,rng);
   const pool=indices(n).filter(i=>i>=Math.max(0,n-3));
   const chosen=rng.mix(pool);
   const a=chosen[0],b=chosen[1];
@@ -96,4 +97,18 @@ function compassMystery(c,rng){
  const claims=profiles.map((p,id)=>({...p,signature:base^codes[id],axes:[a,b],letter:c.letters[id%c.letters.length]}));
  const partners=codes.map((code,id)=>codes.flatMap((other,j)=>j===id?[]:[{other:j,cue:[a,b].find(i=>(code^other)&(1<<i))}]));
  return {winner,bits:valueBits(base^codes[winner]),claims,partners,order:rng.mix([0,1,2]),mystery:true};
+}
+
+// Camera workshop: the offset guide and seal template identify the repairer.
+function cameraMystery(c,rng){
+ const a=7,b=8,base=rng.int(512)&~((1<<a)|(1<<b));
+ const codes=[0,1<<a,1<<b],winner=rng.int(3);
+ const profiles=[
+ {name:'Akemi',coat:'#775b69',hair:'#392d29',guide:0,jig:0,story:'Je répare les appareils de presse. Je conserve mes deux gabarits de contrôle.'},
+ {name:'Daigo',coat:'#586c79',hair:'#302c29',guide:1,jig:0,story:'Je travaille dans un studio. Mes outils de réglage sont dans ma sacoche.'},
+ {name:'Yuna',coat:'#80764e',hair:'#514039',guide:0,jig:1,story:'Je restaure les appareils argentiques. Je rapporte mes outils de contrôle chez moi.'}
+ ];
+ const claims=profiles.map((p,id)=>({...p,signature:base^codes[id],axes:[a,b],letter:c.letters[id%c.letters.length]}));
+ const partners=codes.map((code,id)=>codes.flatMap((other,j)=>j===id?[]:[{other:j,cue:[a,b].find(i=>(code^other)&(1<<i))}]));
+ return {winner,bits:valueBits(base^codes[winner]),claims,partners,order:rng.mix([0,1,2]),mystery:'camera'};
 }
