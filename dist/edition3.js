@@ -211,11 +211,19 @@ function workshopPortrait(p){
  const jig=p.jig?88:80;
  return '<svg viewBox="0 0 120 108" width="120" height="108" role="img" aria-label="Portrait et deux gabarits de travail"><rect width="120" height="108" rx="8" fill="#eee5d4"/><path d="M25 67 Q60 42 95 67 V108 H25Z" fill="'+p.coat+'"/><ellipse cx="60" cy="33" rx="19" ry="24" fill="#e7bc9a"/><path d="M40 36 Q31 4 60 5 Q87 5 80 37 L70 19 Q51 31 40 36" fill="'+p.hair+'"/><circle cx="53" cy="35" r="2"/><circle cx="67" cy="35" r="2"/><path d="M55 46 Q60 49 65 46" fill="none" stroke="#925e50"/><rect x="14" y="65" width="43" height="34" rx="4" fill="#d4c6a9"/><path d="M22 83 H48" stroke="#777" stroke-dasharray="2 2"/><path d="'+guide+'" stroke="#433b32" stroke-width="3"/><rect x="64" y="65" width="42" height="34" rx="4" fill="#d4c6a9"/><path d="M80 70 V95" stroke="#777" stroke-dasharray="2 2"/><path d="M'+jig+' 73 V92" stroke="#433b32" stroke-width="4"/></svg>';
 }
+function travelerPortrait(p){
+ const names=['Akemi','Ban','Chika','Daigo','Emi','Fumi','Goro','Hana','Isao','Jun','Kaede','Maki','Nana','Rei','Sora','Yuna','Nori','Hina','Keiko','Ren','Suzu','Yoko','Rina','Kai'];
+ const i=Math.max(0,names.indexOf(p.name)),colors=['#536c61','#8a6957','#526c89','#9b6b76','#b49a61','#6e6488','#466d78','#a35f48'];
+ const coat=colors[i%8],hair=['#302c29','#514039','#75604b','#92908b'][Math.floor(i/6)],skin=['#e7bc9a','#d7a17e','#f0cdb0'][i%3];
+ const style=i%4, glasses=i%5===0?'<g fill="none" stroke="#51483e" stroke-width="1.5"><rect x="41" y="33" width="15" height="10" rx="3"/><rect x="64" y="33" width="15" height="10" rx="3"/><path d="M56 37H64"/></g>':'';
+ const hairs=['M39 39 Q28 5 60 5 Q91 5 81 39 L70 19 Q51 31 39 39','M37 50 Q22 3 60 4 Q98 3 83 50 L76 24 Q50 18 42 39','M39 28 Q36 3 60 5 Q86 5 82 28 L65 16 L53 26Z','M38 40 Q24 9 50 6 Q80 -2 86 31 L73 20 L58 28 L43 23Z'];
+ return '<svg class="traveler-portrait" viewBox="0 0 120 108" width="120" height="108" role="img" aria-label="Portrait provisoire de '+esc(p.name)+'"><rect width="120" height="108" rx="8" fill="#eee5d4"/><path d="M20 108V78Q60 45 100 78V108Z" fill="'+coat+'"/><path d="M45 66L60 86 75 66" fill="#f3e7d5"/><ellipse cx="60" cy="35" rx="21" ry="25" fill="'+skin+'"/><path d="'+hairs[style]+'" fill="'+hair+'"/><circle cx="51" cy="37" r="2"/><circle cx="69" cy="37" r="2"/>'+glasses+'<path d="M54 49Q60 53 66 49" fill="none" stroke="#925e50"/><path d="M29 77L45 108" stroke="#705b48" stroke-width="5"/><circle cx="85" cy="82" r="5" fill="#d5b57a"/></svg>';
+}
 function deposition(id,caption=''){
   const c=current(),p=file.claims[id];
   if(file.mystery)return '<article class="deposition"><h3>'+esc(p.name)+'</h3>'+workshopPortrait(p)+'<p>'+esc(p.story)+'</p></article>';
   const phrases=p.axes.map(i=>cap(c.features[i].words[(p.signature>>i)&1]).replace(/[.!?]$/,'')+'.');
-  return '<article class="deposition">'+(caption?'<span class="eyebrow">'+caption+'</span>':'')+'<h3>'+p.name+'</h3>'+phrases.reduce((html,line,i)=>html+(i%2===0?'<p>':' ')+esc(line)+(i%2===1||i===phrases.length-1?'</p>':''),'')+'</article>';
+  return '<article class="deposition">'+(caption?'<span class="eyebrow">'+caption+'</span>':'')+'<h3>'+p.name+'</h3>'+travelerPortrait(p)+phrases.reduce((html,line,i)=>html+(i%2===0?'<p>':' ')+esc(line)+(i%2===1||i===phrases.length-1?'</p>':''),'')+'</article>';
 }
 function claimsView(record){
   const selected=record.tab??file.order[0],who=file.claims[selected],pinned=record.pin;
