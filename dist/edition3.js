@@ -240,7 +240,7 @@ function drawPanel(){
   }
   if(record.delivered){
     const owner=file.claims[file.winner];
-    const proof=owner.axes.map(i=>cap(c.features[i].words[(owner.signature>>i)&1]).replace(/[.!?]$/,'')).join(' ; ');
+    const proof=file.mystery?'Les deux gabarits de '+owner.name+' correspondent à la direction du trait de contrôle et à la position de la soudure. Les autres ateliers ne concordent que partiellement':owner.axes.map(i=>cap(c.features[i].words[(owner.signature>>i)&1]).replace(/[.!?]$/,'')).join(' ; ');
     panel.innerHTML='<span class="postmark">'+icon('stamp')+'</span>'+caseHeading()+'<h2>Objet retrouvé !</h2><p class="case-lead">Les détails concordent : '+esc(proof)+'.</p><p class="letter">« '+esc(owner.letter)+' »</p><span class="sign">— '+owner.name+'</span><button class="primary next" id="nextCase">'+icon('ticket')+(run().index%4===3?'Clore le service':'Objet suivant')+'</button>';
     $('nextCase').onclick=advance;return;
   }
