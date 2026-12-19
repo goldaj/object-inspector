@@ -59,9 +59,9 @@ function randomizer(seed){
 // building that set. Every name can therefore own the object in front of the player.
 export function makeFile(c,seed,original=false){
   const rng=randomizer(seed),n=levels[c.level-1].axes;
-  const pool=indices(n).filter(i=>i>=3);
+  const pool=indices(n).filter(i=>i>=Math.max(0,n-3));
   const chosen=rng.mix(pool);
-  const a=chosen[0],b=chosen[1]??indices(n).find(i=>i!==a);
+  const a=chosen[0],b=chosen[1];
   const codes=[0,oneBit(a),oneBit(b)];
   let base=rng.int(512);
   const winner=rng.int(3);
