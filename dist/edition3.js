@@ -233,7 +233,8 @@ function drawPanel(){
   }
   if(record.delivered){
     const owner=file.claims[file.winner];
-    panel.innerHTML='<span class="postmark">'+icon('stamp')+'</span>'+caseHeading()+'<h2>Objet retrouvé !</h2><p class="letter">« '+esc(owner.letter)+' »</p><span class="sign">— '+owner.name+'</span><button class="primary next" id="nextCase">'+icon('ticket')+(run().index%4===3?'Clore le service':'Objet suivant')+'</button>';
+    const proof=owner.axes.map(i=>cap(c.features[i].words[(owner.signature>>i)&1]).replace(/[.!?]$/,'')).join(' ; ');
+    panel.innerHTML='<span class="postmark">'+icon('stamp')+'</span>'+caseHeading()+'<h2>Objet retrouvé !</h2><p class="case-lead">Les détails concordent : '+esc(proof)+'.</p><p class="letter">« '+esc(owner.letter)+' »</p><span class="sign">— '+owner.name+'</span><button class="primary next" id="nextCase">'+icon('ticket')+(run().index%4===3?'Clore le service':'Objet suivant')+'</button>';
     $('nextCase').onclick=advance;return;
   }
   const hint=locating?'Compare les deux dépositions. Une seule particularité change de forme entre ces deux exemplaires.':'Tu peux épingler une déposition et en ouvrir une autre. Pince ou écarte deux doigts pour régler le zoom. Fais-les glisser ensemble pour déplacer la vue. À la souris, utilise la molette et Majuscule + glisser.';
