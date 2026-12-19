@@ -241,8 +241,17 @@ function drawPanel(){
   panel.innerHTML=caseHeading()+'<h2>'+esc(c.title)+'</h2>'+(feedback?'<p class="verdict" role="status">'+esc(feedback)+'</p>':'')+(locating?locateView(record):claimsView(record))+'<p class="case-note" aria-live="polite">'+(showHint?hint:'')+'</p><div class="case-footer"><button class="linkish" id="hint">'+icon('bulb')+(showHint?'Fermer l’aide':'Aide de jeu')+'</button><span class="case-progress" aria-label="Dossier '+(run().index%4+1)+' sur 4">'+progress+'</span></div>';
   panel.querySelectorAll('[data-witness]').forEach(el=>el.onclick=()=>{record.tab=Number(el.dataset.witness);station.cue('paper');save();drawPanel();});
   panel.querySelectorAll('[data-give]').forEach(el=>el.onclick=()=>{
-    record.claim=Number(el.dataset.give);record.step=0;feedback='';showHint=false;pointerAim=null;
-    station.cue('paper');save();drawPanel();stage.scrollIntoView({block:'nearest'});
+    const selected=Number(el.dataset.give);
+    record.claim=null;record.step=0;showHint=false;pointerAim=null;
+    if(selected===file.winner){
+      record.delivered=true;
+      const owner=file.claims[file.winner];
+      state.album[c.key]??={first:record.misses===0,name:owner.name,letter:owner.letter};
+      feedback='';station.cue('correct');
+    }else{
+      record.misses++;feedback='Ce témoignage ne correspond pas à tous les détails de l’objet.';station.cue('retry');
+    }
+    save();refreshHome();drawPanel();
   });
   if($('pinCard'))$('pinCard').onclick=()=>{record.pin=record.pin==null?record.tab:null;save();drawPanel();};
   if($('changeClaim'))$('changeClaim').onclick=()=>{record.claim=null;record.step=0;pointerAim=null;feedback='';showHint=false;save();drawPanel();};
