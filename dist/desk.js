@@ -24,11 +24,11 @@ for(const [kind,title] of Object.entries(familyNames)){
 }
 Object.assign(families,collection);
 export const levels=[
-  {name:'Averti',description:'L’ancien Expert. Quatre voyageurs décrivent quatre particularités du même modèle.',axes:4,groups:2},
-  {name:'Spécialiste',description:'Une cinquième particularité départage des réparations presque identiques.',axes:5,groups:2},
-  {name:'Enquêteur',description:'Six dépositions incomplètes. Il faut croiser les souvenirs de plusieurs voyageurs.',axes:6,groups:3},
-  {name:'Orfèvre',description:'Huit particularités possibles. Un seul geste d’atelier sépare les récits les plus proches.',axes:8,groups:3},
-  {name:'Expert',description:'Huit voyageurs. Deux autres récits frôlent celui du propriétaire, chacun à un détail différent.',axes:9,groups:2}
+  {name:'Averti',description:'L’ancien Expert. Trois voyageurs décrivent deux détails du même modèle.',axes:4,groups:2},
+  {name:'Spécialiste',description:'Compare deux détails parmi cinq particularités possibles.',axes:5,groups:2},
+  {name:'Enquêteur',description:'Compare deux détails parmi six particularités possibles.',axes:6,groups:3},
+  {name:'Orfèvre',description:'Compare deux détails parmi huit particularités possibles.',axes:8,groups:3},
+  {name:'Expert',description:'Compare deux détails parmi neuf particularités possibles.',axes:9,groups:2}
 ];
 const sequence=['radio','cat','trainmodel','thermos','typewriter','camera','grinder','bento','musicbox','fan','lantern','clock','binoculars','compass','violincase','tape'];
 export const catalogue=new Map(levels.flatMap((_,i)=>sequence.map(kind=>{
@@ -58,55 +58,21 @@ function randomizer(seed){
 // Each deposition describes a possible specimen. The independent draw is made after
 // building that set. Every name can therefore own the object in front of the player.
 export function makeFile(c,seed,original=false){
-  const rng=randomizer(seed),n=levels[c.level-1].axes,all=indices(n),cut=c.level===1?3:c.level===2?4:c.level===3?4:c.level===4?5:6;
-  const shared=[0,1,2,3,4][c.level-1];
-  const coarse=rng.mix(all.slice(shared,cut)),fine=all.slice(cut);
-  const high=coarse.reduce((mask,i)=>mask|oneBit(i),0);
-  const thirds=coarse.filter((_,i)=>i%2===0).reduce((a,v)=>a|oneBit(v),0);
-  const groupCodes=[0,high,thirds];
-  const codes=[],partners=[];
-  for(let g=0;g<levels[c.level-1].groups;g++){
-    const axes=rng.mix(fine);
-    if(c.level===5){
-      const sample=valueBits(0),at=i=>anchorFor(c,i,sample);
-      const hardest=8,origin=at(hardest);
-      const score=i=>{const f=at(i);return 3*(1-f.normal.reduce((a,x,j)=>a+x*origin.normal[j],0))+Math.hypot(...f.point.map((v,j)=>v-origin.point[j]));};
-      const others=axes.filter(i=>i!==hardest).sort((a,b)=>score(b)-score(a));
-      axes.splice(0,axes.length,hardest,...(g?others.reverse():others));
-    }
-    const local=c.level===5?[0,oneBit(axes[0]),oneBit(axes[1]),oneBit(axes[0])|oneBit(axes[1])]:[0,oneBit(axes[0])];
-    // The two cabinets of twins differ in finishes as well as in their large fittings.
-    const finish=g?rng.int(1<<(n-cut))<<cut:0;
-    const start=codes.length;
-    local.forEach((mask,i)=>{
-      codes.push(groupCodes[g]^finish^mask);
-      const neighbors=local.map((v,j)=>({other:start+j,cue:axisOf(v^mask),distance:bitCount(v^mask)})).filter(p=>p.distance===1);
-      partners.push(rng.mix(neighbors).map(({other,cue})=>({other,cue})));
-    });
-  }
+  const rng=randomizer(seed),n=levels[c.level-1].axes;
+  const pool=indices(n).filter(i=>i>=3);
+  const chosen=rng.mix(pool);
+  const a=chosen[0],b=chosen[1]??indices(n).find(i=>i!==a);
+  const codes=[0,oneBit(a),oneBit(b)];
   let base=rng.int(512);
-  const winner=rng.int(codes.length);
+  const winner=rng.int(3);
   if(original&&c.level===1&&restorations[c.kind]){
     const old=caseBits(c.kind,5).reduce((a,v,i)=>a|(v<<i),0);
     base=(base&~15)|((old^codes[winner])&15);
   }
-  const people=rng.mix(labels),common=rng.mix(all),claims=codes.map((code,id)=>{
-    const signature=base^code,shown=new Set(partners[id].map(p=>p.cue));
-    if(c.level<=2)all.forEach(i=>shown.add(i));
-    else{
-      // Incomplete statements must still uniquely identify the specimen they describe.
-      const alternatives=codes.filter(v=>v!==code),priority=rng.mix(all);
-      for(const other of alternatives){
-        if(![...shown].some(i=>(other^code)&oneBit(i)))shown.add(priority.find(i=>(other^code)&oneBit(i)));
-      }
-      const desired=(c.level===3?4:5)+rng.int(2);
-      for(const i of priority){if(shown.size>=desired)break;shown.add(i);}
-    }
-    const order=c.level<=2?common:rng.mix(all);
-    return {name:people[id],signature,axes:order.filter(i=>shown.has(i)),letter:c.letters[rng.int(c.letters.length)]};
-  });
-  const order=rng.mix(indices(codes.length));
-  return {winner,bits:valueBits(base^codes[winner]),claims,partners,order};
+  const people=rng.mix(labels);
+  const claims=codes.map((code,id)=>({name:people[id],signature:base^code,axes:[a,b],letter:c.letters[rng.int(c.letters.length)]}));
+  const partners=codes.map((code,id)=>codes.flatMap((other,j)=>j===id?[]:[{other:j,cue:indices(n).find(i=>(code^other)&oneBit(i))}]));
+  return {winner,bits:valueBits(base^codes[winner]),claims,partners,order:rng.mix([0,1,2])};
 }
 export function anchorFor(c,cue,bits){
   const feature=c.features[cue];
