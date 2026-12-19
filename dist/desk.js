@@ -61,6 +61,7 @@ export function makeFile(c,seed,original=false){
   const rng=randomizer(seed),n=levels[c.level-1].axes;
   if(c.kind==='compass'&&c.level===5)return compassMystery(c,rng);
   if(c.kind==='camera'&&c.level===5)return cameraMystery(c,rng);
+  if(c.kind==='fan'&&c.level===5)return fanMystery(c,rng);
   const pool=indices(n).filter(i=>i>=Math.max(0,n-3));
   const chosen=rng.mix(pool);
   const a=chosen[0],b=chosen[1];
@@ -111,4 +112,17 @@ function cameraMystery(c,rng){
  const claims=profiles.map((p,id)=>({...p,signature:base^codes[id],axes:[a,b],letter:c.letters[id%c.letters.length]}));
  const partners=codes.map((code,id)=>codes.flatMap((other,j)=>j===id?[]:[{other:j,cue:[a,b].find(i=>(code^other)&(1<<i))}]));
  return {winner,bits:valueBits(base^codes[winner]),claims,partners,order:rng.mix([0,1,2]),mystery:'camera'};
+}
+
+function fanMystery(c,rng){
+ const a=7,b=8,base=rng.int(512)&~((1<<a)|(1<<b));
+ const codes=[0,1<<a,1<<b],winner=rng.int(3);
+ const profiles=[
+ {name:'Chika',coat:'#866477',hair:'#392d29',guide:0,jig:0,story:'Je répare les éventails pour le théâtre. Voici mes échantillons de couture et de papier.'},
+ {name:'Fumi',coat:'#607b66',hair:'#302c29',guide:1,jig:0,story:'Je prépare les accessoires du prochain spectacle. Je garde mes essais de réparation.'},
+ {name:'Isao',coat:'#78674d',hair:'#514039',guide:0,jig:1,story:'Je restaure les éventails anciens. Ces échantillons me servent de référence.'}
+ ];
+ const claims=profiles.map((p,id)=>({...p,signature:base^codes[id],axes:[a,b],letter:c.letters[id%c.letters.length],art:'fan'}));
+ const partners=codes.map((code,id)=>codes.flatMap((other,j)=>j===id?[]:[{other:j,cue:[a,b].find(i=>(code^other)&(1<<i))}]));
+ return {winner,bits:valueBits(base^codes[winner]),claims,partners,order:rng.mix([0,1,2]),mystery:'fan'};
 }
