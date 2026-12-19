@@ -27,3 +27,12 @@ test('camera expert uses authored visual deduction and all owners are possible',
  }
  assert.equal(winners.size,3);
 });
+
+test('fan expert uses repair samples with consistent visual evidence',()=>{
+ const c=catalogue.get('fan@5'), winners=new Set();
+ for(let seed=0;seed<128;seed++){
+  const f=makeFile(c,seed,true);assert.equal(f.mystery,'fan');winners.add(f.winner);
+  for(const p of f.claims){assert.equal(p.art,'fan');assert.equal(p.guide,(p.signature>>7)&1);assert.equal(p.jig,(p.signature>>8)&1);assert.ok(p.story);}
+ }
+ assert.equal(winners.size,3);
+});
