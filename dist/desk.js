@@ -39,7 +39,7 @@ export function makeDeck(level){
   const strides=[1,5,9,13,7],starts=[3,6,8,14,0];
   return sequence.map((_,i)=>sequence[(starts[level-1]+i*strides[level-1])%16]+'@'+level);
 }
-const labels=['Akemi','Ban','Chika','Daigo','Emi','Fumi','Goro','Hana','Isao','Jun','Kaede','Maki','Nana','Rei','Sora','Yuna','Nori','Hina','Keiko','Ren','Suzu','Yoko','Rina','Kai'];
+const labels=['Akemi','Ban','Chika','Daigo','Emi','Fumi','Goro','Hana','Isao','Jun','Kaede','Maki','Nana','Rei','Sora','Yuna','Nori','Hina','Keiko','Ren','Suzu','Yoko','Rina','Kai','Aoi','Itsuki','Mio','Toma','Yui','Riku','Nao','Koharu','Shin','Mizuki','Kenta','Ayame','Saki','Hibiki','Nozomi','Tsubasa'];
 const valueBits=n=>Array.from({length:9},(_,i)=>(n>>i)&1);
 const oneBit=axis=>1<<axis;
 const axisOf=mask=>Math.log2(mask);
