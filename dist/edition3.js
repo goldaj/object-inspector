@@ -229,7 +229,7 @@ function claimsView(record){
   const selected=record.tab??file.order[0],who=file.claims[selected],pinned=record.pin;
   const tabs=file.order.map(id=>'<button class="witness-tab '+(id===selected?'selected':'')+'" data-witness="'+id+'" aria-pressed="'+(id===selected)+'">'+file.claims[id].name+'</button>').join('');
   const two=pinned!=null&&pinned!==selected;
-  if(file.mystery)return '<p class="case-lead">Observe les voyageurs, leurs gabarits et les traces de restauration. À qui appartient la boussole ?</p><div class="papers">'+file.order.map(id=>deposition(id)+'<button class="primary" data-give="'+id+'">Choisir '+esc(file.claims[id].name)+'</button>').join('')+'</div>';
+  if(file.mystery)return '<p class="case-lead">Observe les voyageurs, leurs gabarits et les traces de restauration. À qui appartient '+(file.mystery==='camera'?'l’appareil photo':'la boussole')+' ?</p><div class="papers">'+file.order.map(id=>deposition(id)+'<button class="primary" data-give="'+id+'">Choisir '+esc(file.claims[id].name)+'</button>').join('')+'</div>';
   return '<p class="case-lead">Qui a perdu cet objet ? Lis les dépositions et examine-le à ton rythme.</p><div class="witness-tabs" role="group" aria-label="Dépositions des voyageurs">'+tabs+'</div><div class="papers'+(two?' two':'')+'">'+deposition(selected,two?'Déposition ouverte':'Déposition')+(two?deposition(pinned,'Fiche épinglée'):'')+'</div><div class="panel-actions"><button class="primary" data-give="'+selected+'">'+icon('stamp')+'Choisir '+who.name+'</button><button class="linkish" id="pinCard">'+icon('pin')+(pinned==null?'Épingler pour comparer':'Détacher la fiche')+'</button></div>';
 }
 function locateView(record){
@@ -248,7 +248,7 @@ function drawPanel(){
   }
   if(record.delivered){
     const owner=file.claims[file.winner];
-    const proof=file.mystery?'Les deux gabarits de '+owner.name+' correspondent à la direction du trait de contrôle et à la position de la soudure. Les autres ateliers ne concordent que partiellement':owner.axes.map(i=>cap(c.features[i].words[(owner.signature>>i)&1]).replace(/[.!?]$/,'')).join(' ; ');
+    const proof=file.mystery==='camera'?'Les outils de '+owner.name+' correspondent au décalage du trait de la semelle et au passage du trait sur le plomb de contrôle. Les autres ateliers ne concordent que partiellement':file.mystery?'Les deux gabarits de '+owner.name+' correspondent à la direction du trait de contrôle et à la position de la soudure. Les autres ateliers ne concordent que partiellement':owner.axes.map(i=>cap(c.features[i].words[(owner.signature>>i)&1]).replace(/[.!?]$/,'')).join(' ; ');
     panel.innerHTML='<span class="postmark">'+icon('stamp')+'</span>'+caseHeading()+'<h2>Objet retrouvé !</h2><p class="case-lead">Les détails concordent : '+esc(proof)+'.</p><p class="letter">« '+esc(owner.letter)+' »</p><span class="sign">— '+owner.name+'</span><button class="primary next" id="nextCase">'+icon('ticket')+(run().index%4===3?'Clore le service':'Objet suivant')+'</button>';
     $('nextCase').onclick=advance;return;
   }
