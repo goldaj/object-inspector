@@ -1,0 +1,2 @@
+# Web v4 — work in progress
+Owner decision: web only, no APK. Android wrapper removed from development branch. Preserve historical site and main. Three travelers, two details and direct owner selection implemented provisionally. New generated-case contract test covers 80 cases × 128 seeds; not executed yet. Difficulty calibration, visual proof visibility, short wording, save migration and mobile browser testing remain open. No deployment authorized as complete until verified.
