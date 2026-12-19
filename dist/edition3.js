@@ -206,8 +206,14 @@ function pickDetail(x,y){
   if(record.delivered||record.claim==null)$('casePanel').scrollIntoView({block:'nearest'});
 }
 const caseHeading=()=>'<span class="eyebrow"><i></i>'+levelName()+' · Service '+twoDigits(1+Math.floor(run().index/4))+'</span>';
+function workshopPortrait(p){
+ const guide=p.guide?'M22 83 L48 69':'M22 83 L48 83';
+ const jig=p.jig?88:80;
+ return '<svg viewBox="0 0 120 108" width="120" height="108" role="img" aria-label="Portrait et deux gabarits de travail"><rect width="120" height="108" rx="8" fill="#eee5d4"/><path d="M25 67 Q60 42 95 67 V108 H25Z" fill="'+p.coat+'"/><ellipse cx="60" cy="33" rx="19" ry="24" fill="#e7bc9a"/><path d="M40 36 Q31 4 60 5 Q87 5 80 37 L70 19 Q51 31 40 36" fill="'+p.hair+'"/><circle cx="53" cy="35" r="2"/><circle cx="67" cy="35" r="2"/><path d="M55 46 Q60 49 65 46" fill="none" stroke="#925e50"/><rect x="14" y="65" width="43" height="34" rx="4" fill="#d4c6a9"/><path d="M22 83 H48" stroke="#777" stroke-dasharray="2 2"/><path d="'+guide+'" stroke="#433b32" stroke-width="3"/><rect x="64" y="65" width="42" height="34" rx="4" fill="#d4c6a9"/><path d="M80 70 V95" stroke="#777" stroke-dasharray="2 2"/><path d="M'+jig+' 73 V92" stroke="#433b32" stroke-width="4"/></svg>';
+}
 function deposition(id,caption=''){
   const c=current(),p=file.claims[id];
+  if(file.mystery)return '<article class="deposition"><h3>'+esc(p.name)+'</h3>'+workshopPortrait(p)+'<p>'+esc(p.story)+'</p></article>';
   const phrases=p.axes.map(i=>cap(c.features[i].words[(p.signature>>i)&1]).replace(/[.!?]$/,'')+'.');
   return '<article class="deposition">'+(caption?'<span class="eyebrow">'+caption+'</span>':'')+'<h3>'+p.name+'</h3>'+phrases.reduce((html,line,i)=>html+(i%2===0?'<p>':' ')+esc(line)+(i%2===1||i===phrases.length-1?'</p>':''),'')+'</article>';
 }
@@ -215,6 +221,7 @@ function claimsView(record){
   const selected=record.tab??file.order[0],who=file.claims[selected],pinned=record.pin;
   const tabs=file.order.map(id=>'<button class="witness-tab '+(id===selected?'selected':'')+'" data-witness="'+id+'" aria-pressed="'+(id===selected)+'">'+file.claims[id].name+'</button>').join('');
   const two=pinned!=null&&pinned!==selected;
+  if(file.mystery)return '<p class="case-lead">Observe les voyageurs, leurs gabarits et les traces de restauration. À qui appartient la boussole ?</p><div class="papers">'+file.order.map(id=>deposition(id)+'<button class="primary" data-give="'+id+'">Choisir '+esc(file.claims[id].name)+'</button>').join('')+'</div>';
   return '<p class="case-lead">Qui a perdu cet objet ? Lis les dépositions et examine-le à ton rythme.</p><div class="witness-tabs" role="group" aria-label="Dépositions des voyageurs">'+tabs+'</div><div class="papers'+(two?' two':'')+'">'+deposition(selected,two?'Déposition ouverte':'Déposition')+(two?deposition(pinned,'Fiche épinglée'):'')+'</div><div class="panel-actions"><button class="primary" data-give="'+selected+'">'+icon('stamp')+'Choisir '+who.name+'</button><button class="linkish" id="pinCard">'+icon('pin')+(pinned==null?'Épingler pour comparer':'Détacher la fiche')+'</button></div>';
 }
 function locateView(record){
