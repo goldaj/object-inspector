@@ -18,3 +18,12 @@ test('all 80 cases retain unique owner with three short testimonies',()=>{
   assert.deepEqual(makeFile(c,seed,true),f);
  }
 });
+
+test('camera expert uses authored visual deduction and all owners are possible',()=>{
+ const c=catalogue.get('camera@5'), winners=new Set();
+ for(let seed=0;seed<128;seed++){
+  const f=makeFile(c,seed,true);assert.equal(f.mystery,'camera');winners.add(f.winner);
+  for(const p of f.claims){assert.equal(p.guide,(p.signature>>7)&1);assert.equal(p.jig,(p.signature>>8)&1);assert.ok(p.story);}
+ }
+ assert.equal(winners.size,3);
+});
