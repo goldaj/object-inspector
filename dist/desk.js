@@ -59,6 +59,7 @@ function randomizer(seed){
 // building that set. Every name can therefore own the object in front of the player.
 export function makeFile(c,seed,original=false){
   const rng=randomizer(seed),n=levels[c.level-1].axes;
+  if(c.kind==='compass'&&c.level===5)return compassMystery(c,rng);
   const pool=indices(n).filter(i=>i>=Math.max(0,n-3));
   const chosen=rng.mix(pool);
   const a=chosen[0],b=chosen[1];
@@ -82,3 +83,17 @@ export function anchorFor(c,cue,bits){
 export function newRun(level){return {deck:makeDeck(level),index:0,round:null,started:false,replay:false};}
 export function newRound(){return {seed:randomSeed(),tab:null,pin:null,claim:null,step:0,misses:0,delivered:false};}
 export const oldCatalogue=former;
+
+// Authored deduction pilot: workshop habits and visible tool samples, not literal object descriptions.
+function compassMystery(c,rng){
+ const a=7,b=8,base=rng.int(512)&~((1<<a)|(1<<b));
+ const codes=[0,1<<a,1<<b],winner=rng.int(3);
+ const profiles=[
+ {name:'Mina',coat:'#536c61',hair:'#47372e',guide:0,jig:0,story:'Je termine les restaurations dans mon atelier. Je travaille toujours avec mes deux gabarits.'},
+ {name:'Haru',coat:'#8a6957',hair:'#302c29',guide:1,jig:0,story:'Je restaure les instruments anciens. Mes gabarits ne quittent jamais ma sacoche.'},
+ {name:'Ren',coat:'#526c89',hair:'#514039',guide:0,jig:1,story:'Je viens de fermer mon atelier. Je garde mes outils de réglage avec moi.'}
+ ];
+ const claims=profiles.map((p,id)=>({...p,signature:base^codes[id],axes:[a,b],letter:c.letters[id%c.letters.length]}));
+ const partners=codes.map((code,id)=>codes.flatMap((other,j)=>j===id?[]:[{other:j,cue:[a,b].find(i=>(code^other)&(1<<i))}]));
+ return {winner,bits:valueBits(base^codes[winner]),claims,partners,order:rng.mix([0,1,2]),mystery:true};
+}
