@@ -1,7 +1,0 @@
-plugins { id 'com.android.application' }
-android {
- namespace 'fr.goldaj.quai13'
- compileSdk 35
- defaultConfig { applicationId 'fr.goldaj.quai13'; minSdk 26; targetSdk 35; versionCode 4; versionName '4.0-dev' }
- sourceSets { main { assets.srcDirs = ['../../dist'] } }
-}
