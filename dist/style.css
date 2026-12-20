@@ -64,3 +64,5 @@ dialog{padding:0;width:min(540px,calc(100% - 28px));max-height:85svh;border:1px 
 .inspection-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
 .inspection-tabs .basic{min-height:38px;border:1px solid #c8b994;border-radius:8px;padding:5px 9px;background:#fff9e9;font-size:.78rem;color:#3e5548}
 .inspection-tabs .basic[aria-pressed=true]{background:#dce7d4;border-color:#78907c;font-weight:600}
+.lock-wheels{display:flex;flex-wrap:wrap;gap:.45rem;width:100%}
+.lock-wheels button{flex:1;min-width:80px}

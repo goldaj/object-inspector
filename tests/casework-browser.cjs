@@ -21,7 +21,7 @@ const fs=require('node:fs');
     const d=await page.evaluate(async()=>{
      const {catalogue,makeFile}=await import('./desk.js');const {caseworkFor,inspectionMax}=await import('./casework.js');
      const s=JSON.parse(localStorage.getItem('aoba.quai13.v3')),r=s.runs[s.level],c=catalogue.get(r.deck[r.index]),f=makeFile(c,r.round.seed,!r.replay,r.round.generation);
-     return {key:c.key,winner:f.winner,owner:f.claims[f.winner].name,max:inspectionMax(caseworkFor(c.key)),current:r.round.inspection};
+     const dossier=caseworkFor(c.key);return {key:c.key,winner:f.winner,owner:f.claims[f.winner].name,max:inspectionMax(dossier),current:r.round.inspection,mechanic:dossier.mechanic,code:dossier.evidence.code};
     });
     assert.equal(await page.locator('.casework-witness').count(),3,d.key);
     await page.waitForFunction(()=>[...document.querySelectorAll('.casework-witness img')].every(i=>i.complete&&i.naturalWidth>0));
@@ -31,17 +31,33 @@ const fs=require('node:fs');
      assert.ok(await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('aoba.quai13.v3'));return s.runs[s.level].round.inspection>0}),d.key+' tab jump');
      await tabs.first().click();
     }
+    let expected=d.max;
+    if(d.mechanic==='lock'){
+     const wheels=page.locator('[data-lock-wheel]');
+     assert.equal(await wheels.count(),3);
+     assert.match(await page.locator('[data-inspection-observation]').innerText(),/Fermé/);
+     // A wrong combination must not expose the compartment.
+     await wheels.nth(1).click();
+     assert.match(await page.locator('[data-inspection-observation]').innerText(),/Fermé/);
+     await wheels.nth(1).click();await wheels.nth(1).click();
+     for(let w=0;w<3;w++)for(let n=0;n<d.code[w];n++)await wheels.nth(w).click();
+     expected=d.code[0]*9+d.code[1]*3+d.code[2];
+     assert.match(await page.locator('[data-inspection-observation]').innerText(),/Compartiment ouvert/);
+     await page.reload();await page.locator('#startBtn').click();await page.locator('.workbench').waitFor();
+     assert.match(await page.locator('[data-inspection-observation]').innerText(),/Compartiment ouvert/);
+    }else{
     const states=new Set([await page.locator('[data-inspection-visual]').innerHTML()]);
     for(let n=0;n<d.max;n++){
      await page.locator('[data-inspection-next]').click();
      states.add(await page.locator('[data-inspection-visual]').innerHTML());
     }
     assert.equal(states.size,d.max+1,d.key);
+    }
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),d.key+' overflow');
     assert.equal(await page.locator('#graphicsError').isVisible(),false,d.key);
     if(i===0&&d.max>0){
      await page.reload();await page.locator('#startBtn').click();await page.locator('.workbench').waitFor();
-     assert.equal(await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('aoba.quai13.v3'));return s.runs[s.level].round.inspection}),d.max);
+     assert.equal(await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('aoba.quai13.v3'));return s.runs[s.level].round.inspection}),expected);
     }
     if(process.env.SCREENSHOT_DIR&&(i<2||viewport.width===1280&&i%4===0)){
      fs.mkdirSync(process.env.SCREENSHOT_DIR,{recursive:true});

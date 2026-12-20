@@ -50,3 +50,9 @@ Avec Node.js 22 ou supérieur : `node --test tests/*.mjs`.
 ## Préversion GitHub Pages — trois voyageurs
 
 La branche `feat/quai13-three-travelers` contient la préversion web à trois voyageurs par objet : [jouer](https://goldaj.github.io/object-inspector/) · [niveau Expert](https://goldaj.github.io/object-inspector/?niveau=5). Les 16 dossiers Expert utilisent des indices visuels à deux preuves. Les voyageurs bénéficient d'illustrations originales de type figurines artisanales, réutilisées par identité à tous les niveaux (atlas WebP, cache hors ligne). Voir [les assets de personnages](docs/portrait-assets.md). Les médias historiques et le déploiement privé restent distincts.
+
+### Campagnes diversifiées (génération 6)
+
+La préversion contient 80 dossiers : 16 Averti, 16 Spécialiste, 16 Enquêteur et 16 Orfèvre réécrits avec des preuves et récits spécifiques ; les 16 Expert de génération 5 sont conservés. Les 22 mécanismes de vue rapprochée peuvent être associés au sein d'une enquête composite (23 types de dossier/vue). La version 6 conserve les anciennes énigmes en cours, les lettres, le carnet et les choix ; seule une nouvelle enquête utilise la nouvelle génération.
+
+Pour tester : `npm test` (18 tests de logique et régression) ; les workflows exécutent aussi `tests/browser-smoke.cjs` et `tests/casework-browser.cjs` aux résolutions 390×844 et 1280×800. Les captures d'audit sont dans les artefacts du workflow Web v4 checks. Les vues rapprochées illustrées sont indépendantes des modèles 3D historiques. Voir [les dossiers et leurs règles](docs/puzzle-design.md).

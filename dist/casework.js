@@ -32,6 +32,13 @@ export function evidenceFacts(d){
     case 'focus': return [e.mark,e.detail].filter(Boolean);
     case 'fold': return [e.mark,e.detail].filter(Boolean);
     case 'balance':return [String(e.mass)+' g',e.material].filter(Boolean);
+    case 'lock':return [e.contents,e.mark];
+    case 'reflection':return [e.reflected?(e.side==='gauche'?'droite':'gauche'):e.side,e.detail];
+    case 'custody': {
+      let owner=e.initial;
+      for(const event of [...e.events].sort((a,b)=>a.rank-b.rank))if(event.action==='don')owner=event.to;
+      return ['propriétaire:'+owner];
+    }
     case 'composite':return [...new Set(e.views.flatMap(v=>evidenceFacts(v)))];
     default: throw new Error('Unknown casework mechanic: '+d.mechanic);
   }
@@ -57,7 +64,8 @@ export function inspectionMax(d){
     case 'balance':return e.refs.length-1;
     case 'composite':return e.views.reduce((n,view)=>n+inspectionMax(view)+1,0)-1;
     case 'layers':return e.layers.length-1;
-    case 'timeline':return e.events.length-1;
+    case 'timeline':case 'custody':return e.events.length-1;
+    case 'lock':return 26;
     case 'route':return e.stops.length-1;
     case 'fragment':return 2;
     case 'dial':case 'pair':case 'focus':case 'mechanism':case 'fold':return 3;

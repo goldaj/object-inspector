@@ -1,6 +1,6 @@
 // Install the complete edition as one transaction, keeping the previous offline
 // game available if a train loses its connection during the update.
-const cacheName='quai13-guichet-06c';
+const cacheName='quai13-guichet-06d';
 const core=[
   './','./index.html','./manifest.webmanifest','./style.css?edition=3',
   './station.svg','./station-192.png','./station-512.png','./station-mask.png',

@@ -55,6 +55,8 @@ const controls={
  route:['Dérouler le ticket','Compostage'],trace:['Tourner le détail','Profil'],
  focus:['Faire la mise au point','Mise au point'],fold:['Déplier le papier','Pli'],
  pair:['Faire pivoter la pièce','Orientation'],motif:['',''],
+ lock:['Tourner les molettes','Combinaison'],custody:['Feuilleter le registre','Reçu'],
+ reflection:['Retourner la photographie','Orientation'],
  balance:['Changer le poids de référence','Contrepoids'],composite:['Changer de vue / manipuler','Examen libre']
 };
 export function inspectionVisual(d,raw=0){
@@ -204,6 +206,34 @@ export function inspectionVisual(d,raw=0){
   if(v===3)s+=t(210,91,e.outcome,12)+t(210,107,e.condition||'',10);else s+=line(168,91,251,91,wood,4);
   observation=v===3?'En fin de course : '+e.outcome+(e.condition?' · '+e.condition:''):'Le mécanisme se déplace ('+(v+1)+'/4).';break;
  }
+ case 'lock':{
+  const digits=[Math.floor(v/9),Math.floor(v/3)%3,v%3],open=digits.every((n,i)=>n===e.code[i]);
+  s=rect(32,13,256,150,'#987450',wood,10);
+  if(open)s+=rect(43,23,234,140,'#d9c198',wood,6)+symbol(e.contents,120,71,29,red)+t(203,70,e.mark,13,ink);
+  else s+=rect(43,23,234,140,'#b68e64',wood,6)+line(49,33,271,33,gold,2);
+  for(let i=0;i<3;i++){
+   const x=103+i*57;
+   s+=rect(x-19,97,38,43,'#e1cc95',wood,4)+t(x,125,digits[i]+1,21);
+   for(let j=0;j<=e.code[i];j++)s+=circle(x+(j-e.code[i]/2)*8,90,2.4,ink,ink);
+  }
+  s+=t(160,153,open?'OUVERT':'FERMÉ',10,cream);
+  observation=open?'Compartiment ouvert : '+e.contents+' · '+e.mark:'Fermé. Molettes '+digits.map(n=>n+1).join(' – ')+'. Repères gravés : '+e.code.map(n=>n+1).join(' · ')+' points.';
+  break;
+ }
+ case 'custody':{
+  const event=e.events[v];
+  s=rect(36,16,248,144,'#917656',wood)+paper(48,24,224,132);
+  s+=t(160,45,'REGISTRE — '+event.date,12,wood)+t(160,69,event.action.toUpperCase(),20,ink)+t(92,100,event.from,13)+t(225,100,event.to,13)+line(126,95,190,95,red,2)+line(190,95,182,89,red,2)+line(190,95,182,101,red,2)+t(160,136,'Origine : '+e.initial,11,wood);
+  observation=event.date+' : '+event.from+' → '+event.to+' ('+event.action+'). Premier propriétaire : '+e.initial+'.';break;
+ }
+ case 'reflection':{
+  const x=e.side==='gauche'?97:223,turn=v===1&&e.reflected;
+  s=paper(35,12,250,151)+rect(46,23,228,112,'#cbd2bd',wood,1);
+  s+='<g transform="'+(turn?'translate(320 0) scale(-1 1)':'translate(0 0)')+'">'+rect(126,48,68,85,'#ad8e61',wood,2)+rect(139,68,42,65,'#64776b',ink,2)+symbol(e.detail,x,79,29,red)+'</g>';
+  s+=t(160,149,v?'Image remise dans le sens réel':e.reflected?'Photo prise dans le miroir':'Photo directe',11,wood);
+  const side=turn?(e.side==='gauche'?'droite':'gauche'):e.side;
+  observation=(v?'Orientation réelle. ':e.reflected?'Photographie d’un reflet. ':'Photographie directe. ')+e.detail+' à '+side+' de la porte.';break;
+ }
  case 'balance':{
   const diff=e.mass-e.refs[v],angle=diff===0?0:diff>0?-12:12;
   s=rect(42,140,236,12,'#8e7451',wood,4)+line(160,140,160,52,wood,6)+circle(160,52,6,gold);
@@ -261,7 +291,7 @@ export function investigationView(d,v){
   const start=offset;offset+=inspectionMax(view)+1;
   return '<button class="basic" type="button" data-inspection-jump="'+start+'" aria-pressed="'+(value>=start&&value<offset)+'">'+esc(view.title)+'</button>';
  }).join('')+'</div>':'';
- const control=max===0?'':max===1?'<button class="basic inspection-action" data-inspection-next type="button" aria-pressed="'+(value===1)+'">'+esc(label[0])+'</button>':
+ const control=d.mechanic==='lock'?'<div class="lock-wheels" role="group" aria-label="Molettes du compartiment">'+[0,1,2].map((n)=>'<button class="basic" type="button" data-lock-wheel="'+n+'">Molette '+(n+1)+'</button>').join('')+'</div>':max===0?'':max===1?'<button class="basic inspection-action" data-inspection-next type="button" aria-pressed="'+(value===1)+'">'+esc(label[0])+'</button>':
  '<label class="inspection-range"><span>'+esc(label[1])+'</span><input type="range" min="0" max="'+max+'" step="1" value="'+value+'" data-inspection-range aria-label="'+esc(label[0])+'"></label><button class="basic inspection-action" data-inspection-next type="button">'+esc(label[0])+'</button>';
  return '<section class="workbench" aria-label="Vue rapprochée du dossier"><div class="workbench-head"><span class="eyebrow">Vue rapprochée</span><h3>'+esc(d.title)+'</h3></div>'+tabs+'<div data-inspection-visual>'+art.svg+'</div><p class="inspection-observation" data-inspection-observation aria-live="polite">'+esc(art.observation)+'</p><div class="inspection-controls">'+control+'</div></section>';
 }
@@ -287,6 +317,11 @@ export function bindInvestigation(panel,d,record,onSave,sound){
   if(triggerSound&&current.view.mechanic==='audio'&&current.local&&sound)playNotes(current.view.evidence.notes);
   onSave();
  }
+ panel.querySelectorAll('[data-lock-wheel]').forEach(button=>button.onclick=()=>{
+  const n=Number(button.dataset.lockWheel),weight=[9,3,1][n],value=inspectionState(d,record.inspection);
+  const digit=Math.floor(value/weight)%3;
+  change(value+(digit===2?-2:1)*weight);
+ });
  if(next)next.onclick=()=>change((inspectionState(d,record.inspection)+1)%(inspectionMax(d)+1),true);
  if(range)range.oninput=()=>change(Number(range.value));
  panel.querySelectorAll('[data-inspection-jump]').forEach(button=>button.onclick=()=>change(Number(button.dataset.inspectionJump),true));

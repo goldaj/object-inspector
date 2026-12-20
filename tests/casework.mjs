@@ -40,3 +40,21 @@ test('casework migration preserves old in-flight puzzles and new inspection prog
  restored.runs[1].round={...newRound(c),seed,inspection:inspectionMax(caseworkFor(key)),misses:1,tab:2};
  writeProgress(storage,restored);assert.deepEqual(readProgress(storage),restored);
 });
+test('full authored campaign and advanced evidence rules',()=>{
+ assert.equal(Object.keys(investigations).length,64);
+ for(let level=1;level<=4;level++)assert.equal(Object.keys(investigations).filter(k=>k.endsWith('@'+level)).length,16);
+ const lock=caseworkFor('bento@4');
+ const correct=lock.evidence.code.reduce((acc,n)=>acc*3+n,0);
+ for(let value=0;value<=26;value++){
+  const art=inspectionVisual(lock,value);
+  assert.equal(art.observation.includes('Compartiment ouvert'),value===correct);
+  assert.equal(art.svg.includes('SORA'),value===correct);
+ }
+ const radio=caseworkFor('radio@4');
+ assert.deepEqual(evidenceFacts(radio),['propriétaire:Aoi']);
+ assert.deepEqual(evidenceFacts({...radio,evidence:{...radio.evidence,events:[...radio.evidence.events].reverse()}}),['propriétaire:Aoi']);
+ const camera=caseworkFor('camera@4');
+ assert.ok(evidenceFacts(camera).includes('droite'));
+ assert.match(inspectionVisual(camera.evidence.views[0],0).observation,/gauche/);
+ assert.match(inspectionVisual(camera.evidence.views[0],1).observation,/droite/);
+});
