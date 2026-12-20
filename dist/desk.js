@@ -28,7 +28,7 @@ Object.assign(families,collection);
 export const levels=[
   {name:'Averti',description:'Identités cachées, rapprochements et premières manipulations.',axes:4,groups:2},
   {name:'Spécialiste',description:'Interprète les traces, accessoires et petites manipulations.',axes:5,groups:2},
-  {name:'Enquêteur',description:'Compare deux détails parmi six particularités possibles.',axes:6,groups:3},
+  {name:'Enquêteur',description:'Reconstitue une utilisation ou une histoire à partir de plusieurs vues libres.',axes:6,groups:3},
   {name:'Orfèvre',description:'Compare deux détails parmi huit particularités possibles.',axes:8,groups:3},
   {name:'Expert',description:'Compare deux détails parmi neuf particularités possibles.',axes:9,groups:2}
 ];

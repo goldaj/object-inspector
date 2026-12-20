@@ -25,6 +25,12 @@ const fs=require('node:fs');
     });
     assert.equal(await page.locator('.casework-witness').count(),3,d.key);
     await page.waitForFunction(()=>[...document.querySelectorAll('.casework-witness img')].every(i=>i.complete&&i.naturalWidth>0));
+    const tabs=page.locator('[data-inspection-jump]');
+    if(await tabs.count()>1){
+     await tabs.last().click();
+     assert.ok(await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('aoba.quai13.v3'));return s.runs[s.level].round.inspection>0}),d.key+' tab jump');
+     await tabs.first().click();
+    }
     const states=new Set([await page.locator('[data-inspection-visual]').innerHTML()]);
     for(let n=0;n<d.max;n++){
      await page.locator('[data-inspection-next]').click();

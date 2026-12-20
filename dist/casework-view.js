@@ -38,7 +38,8 @@ function dial(cx,cy,r,hour,minute,color=ink){
 const scene=(frame)=>{
  const sky=rect(57,18,206,117,'#dddac1','#8c8063',1),ground='<path d="M57 92Q103 61 155 94Q209 68 263 94V135H57Z" fill="#8b9b80"/>';
  let art='';
- if(frame.place==='Gare')art=rect(92,53,137,64,'#b59a72',wood,1)+'<path d="M78 53L160 29 241 53Z" fill="'+ink+'"/>'+rect(140,72,40,45,'#738e82',wood,1)+dial(160,56,13,8,15);
+ if(frame.place==='Voilé')return rect(57,18,206,117,'#30342e','#8c8063',1)+t(160,153,'Négatif noir',12);
+ else if(frame.place==='Gare')art=rect(92,53,137,64,'#b59a72',wood,1)+'<path d="M78 53L160 29 241 53Z" fill="'+ink+'"/>'+rect(140,72,40,45,'#738e82',wood,1)+dial(160,56,13,8,15);
  else if(frame.place==='Pont')art='<path d="M57 110Q100 88 150 113T263 108V135H57Z" fill="#82aca6"/><path d="M74 98Q160 12 246 98" fill="none" stroke="'+wood+'" stroke-width="10"/>'+line(74,98,246,98,wood,5);
  else if(frame.place==='Jardin')art='<path d="M60 115Q116 92 141 116T260 116" fill="none" stroke="#d3c09a" stroke-width="13"/>'+symbol(frame.detail,161,80,40,wood)+symbol('pin',94,65,21,ink)+symbol('pin',232,62,28,ink);
  else art=rect(83,48,154,70,'#b6ad91',wood)+symbol(frame.detail,160,79,31,ink);
@@ -242,12 +243,27 @@ export function inspectionVisual(d,raw=0){
  }
  return {observation,svg:'<svg class="inspection-art" viewBox="0 0 320 178" role="img" aria-label="'+esc(observation)+'" xmlns="http://www.w3.org/2000/svg"><defs><filter id="opticalblur"><feGaussianBlur stdDeviation="'+(v===0?5:3)+'"/></filter><linearGradient id="deskshade" x2="0" y2="1"><stop stop-color="#f6efd9"/><stop offset="1" stop-color="#e0cfaa"/></linearGradient></defs><rect width="320" height="178" rx="8" fill="url(#deskshade)"/>'+s+'</svg>'};
 }
+function componentAt(d,index){
+ if(d.mechanic!=='composite')return {view:d,local:index,start:0};
+ let start=0;
+ for(const view of d.evidence.views){
+  const count=inspectionMax(view)+1;
+  if(index<start+count)return {view,local:index-start,start};
+  start+=count;
+ }
+ return {view:d.evidence.views[0],local:0,start:0};
+}
 export function investigationView(d,v){
  const max=inspectionMax(d),value=inspectionState(d,v),art=inspectionVisual(d,value);
  const label=controls[d.mechanic];
+ let offset=0;
+ const tabs=d.mechanic==='composite'?'<div class="inspection-tabs" role="group" aria-label="Choisir la partie à examiner">'+d.evidence.views.map(view=>{
+  const start=offset;offset+=inspectionMax(view)+1;
+  return '<button class="basic" type="button" data-inspection-jump="'+start+'" aria-pressed="'+(value>=start&&value<offset)+'">'+esc(view.title)+'</button>';
+ }).join('')+'</div>':'';
  const control=max===0?'':max===1?'<button class="basic inspection-action" data-inspection-next type="button" aria-pressed="'+(value===1)+'">'+esc(label[0])+'</button>':
  '<label class="inspection-range"><span>'+esc(label[1])+'</span><input type="range" min="0" max="'+max+'" step="1" value="'+value+'" data-inspection-range aria-label="'+esc(label[0])+'"></label><button class="basic inspection-action" data-inspection-next type="button">'+esc(label[0])+'</button>';
- return '<section class="workbench" aria-label="Vue rapprochée du dossier"><div class="workbench-head"><span class="eyebrow">Vue rapprochée</span><h3>'+esc(d.title)+'</h3></div><div data-inspection-visual>'+art.svg+'</div><p class="inspection-observation" data-inspection-observation aria-live="polite">'+esc(art.observation)+'</p><div class="inspection-controls">'+control+'</div></section>';
+ return '<section class="workbench" aria-label="Vue rapprochée du dossier"><div class="workbench-head"><span class="eyebrow">Vue rapprochée</span><h3>'+esc(d.title)+'</h3></div>'+tabs+'<div data-inspection-visual>'+art.svg+'</div><p class="inspection-observation" data-inspection-observation aria-live="polite">'+esc(art.observation)+'</p><div class="inspection-controls">'+control+'</div></section>';
 }
 let soundContext=null;
 function playNotes(notes){
@@ -266,9 +282,12 @@ export function bindInvestigation(panel,d,record,onSave,sound){
   visual.innerHTML=art.svg;observation.textContent=art.observation;
   if(range)range.value=record.inspection;
   if(next&&inspectionMax(d)===1)next.setAttribute('aria-pressed',String(record.inspection===1));
-  if(triggerSound&&d.mechanic==='audio'&&record.inspection&&sound)playNotes(d.evidence.notes);
+  const current=componentAt(d,record.inspection);
+  panel.querySelectorAll('[data-inspection-jump]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.inspectionJump)===current.start)));
+  if(triggerSound&&current.view.mechanic==='audio'&&current.local&&sound)playNotes(current.view.evidence.notes);
   onSave();
  }
  if(next)next.onclick=()=>change((inspectionState(d,record.inspection)+1)%(inspectionMax(d)+1),true);
  if(range)range.oninput=()=>change(Number(range.value));
+ panel.querySelectorAll('[data-inspection-jump]').forEach(button=>button.onclick=()=>change(Number(button.dataset.inspectionJump),true));
 }

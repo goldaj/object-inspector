@@ -54,3 +54,7 @@ Les 13 autres familles sont traitées avec des dessins propres à leurs traces e
 ## Diversification — lot 2 (Spécialiste)
 
 16 dossiers supplémentaires : émail stratifié, transmissions et antenne manipulées, chute, papier coincé, photogramme, oxydation, compartiments, phrase musicale, attelage, reflet, historique de réparations, trajet, pli, étiquette et photographie. Les candidats décrivent des situations distinctes ; la preuve est déduite des valeurs effectivement dessinées ou manipulées. Les vues rapprochées restent des illustrations schématiques, pas des pièces 3D démontables. Ajout du support des dossiers composites et de la balance pour les prochains lots, sans activer de dossier incomplet.
+
+## Diversification — lot 3 (Enquêteur)
+
+16 dossiers composites : deux ou trois vues complémentaires par objet, avec onglets permettant de consulter librement les indices. Les récits demandent notamment de relier itinéraire et photographie, traces et réparation, historique et mécanisme, poids et matériau. Les dossiers ne nécessitent aucune validation préalable des indices pour restituer l'objet.
