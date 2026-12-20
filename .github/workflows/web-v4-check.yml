@@ -24,7 +24,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: quai13-audit-first-three
+          name: quai13-audit-expert-portraits
           path: audit-screens/
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4

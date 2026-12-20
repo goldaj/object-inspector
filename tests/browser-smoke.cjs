@@ -15,6 +15,7 @@ const fs=require('node:fs');
   await page.locator('[data-witness]').first().waitFor();
   assert.equal(await page.locator('[data-witness]').count(),3);
   assert.equal(await page.locator('#graphicsError').isVisible(),false);
+  await page.waitForFunction(()=>{const img=document.querySelector('.portrait-sprite img');return img?.complete&&img.naturalWidth>0;});
   for(let i=0;i<3;i++){
    await page.locator('[data-witness]').nth(i).click();
    await page.locator('[data-give]').click();
@@ -38,13 +39,18 @@ const fs=require('node:fs');
     return {key:c.key,winner:f.winner,owner:f.claims[f.winner].name,wrong:(f.winner+1)%3,misses:r.round.misses};
    });
    assert.equal(await page.locator('[data-give]').count(),3,dossier.key);
-   assert.equal(await page.locator('.mystery-card .traveler-portrait').count(),3,dossier.key);
+   assert.equal(await page.locator('.mystery-card .portrait-sprite').count(),3,dossier.key);
+   await page.waitForFunction(()=>{const imgs=[...document.querySelectorAll('.mystery-card .portrait-sprite img')];return imgs.length===3&&imgs.every(img=>img.complete&&img.naturalWidth>0);});
+   const identities=await page.locator('.mystery-card .portrait-sprite').evaluateAll(nodes=>nodes.map(el=>el.dataset.portrait));
+   assert.equal(new Set(identities).size,3,dossier.key);
+   assert.deepEqual(identities,await page.locator('.mystery-card h3').allTextContents(),dossier.key);
+   assert.equal(await page.locator('.mystery-card .portrait-sprite').evaluateAll(nodes=>nodes.every(el=>Math.abs(el.clientWidth-el.clientHeight)<=2)),true,dossier.key);
    assert.equal(await page.locator('.mystery-card .evidence-sample').count(),6,dossier.key);
    assert.equal(await page.locator('#graphicsError').isVisible(),false,dossier.key);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),dossier.key+' horizontal overflow');
-   if(process.env.SCREENSHOT_DIR&&['compass@5','camera@5','fan@5'].includes(dossier.key)){
+   if(process.env.SCREENSHOT_DIR&&(viewport.width===1280||['compass@5','camera@5','fan@5'].includes(dossier.key))){
     fs.mkdirSync(process.env.SCREENSHOT_DIR,{recursive:true});
-    await page.screenshot({path:process.env.SCREENSHOT_DIR+'/'+dossier.key.replace('@','-')+'-'+viewport.width+'.png',fullPage:true});
+    await page.screenshot({path:process.env.SCREENSHOT_DIR+'/'+dossier.key.replace('@','-')+'-'+viewport.width+'.png',fullPage:true,animations:'disabled'});
    }
    await page.locator('#hint').click();
    assert.match(await page.locator('.case-note').innerText(),/deux échantillons/);

@@ -6,6 +6,7 @@ import {buildOffice} from './office.js';
 import {StationAudio} from './sound.js';
 import {services,twoDigits,shuffle} from './cases.js';
 import {renderEvidence} from './mysteries.js';
+import {portraitFor} from './portraits.js';
 import {catalogue,oldCatalogue,makeDeck,newRun,newRound,levels,familyIcons,makeFile,anchorFor} from './desk.js';
 import {readProgress,writeProgress,activeRun} from './save3.js';
 const $=id=>document.getElementById(id);
@@ -208,6 +209,12 @@ function pickDetail(x,y){
 }
 const caseHeading=()=>'<span class="eyebrow"><i></i>'+levelName()+' · Service '+twoDigits(1+Math.floor(run().index/4))+'</span>';
 function travelerPortrait(p){
+ const portrait=portraitFor(p.name);
+ if(portrait){
+  const {src,columns,rows,column,row}=portrait;
+  return '<span class="traveler-portrait portrait-sprite" role="img" aria-label="Portrait de '+esc(p.name)+'" data-portrait="'+esc(p.name)+'"><img alt="" draggable="false" decoding="async" src="'+src+'" style="width:'+(columns*100)+'%;height:'+(rows*100)+'%;left:'+(-column*100)+'%;top:'+(-row*100)+'%"></span>';
+ }
+ // Defensive fallback for unsupported historical/third-party identities.
  const names=['Akemi','Ban','Chika','Daigo','Emi','Fumi','Goro','Hana','Isao','Jun','Kaede','Maki','Nana','Rei','Sora','Yuna','Nori','Hina','Keiko','Ren','Suzu','Yoko','Rina','Kai','Aoi','Itsuki','Mio','Toma','Yui','Riku','Nao','Koharu','Shin','Mizuki','Kenta','Ayame','Saki','Hibiki','Nozomi','Tsubasa','Mina','Haru','Aki','Hoshi','Eri','Masao','Romi','Natsuki','Hideo'];
  const i=Math.max(0,names.indexOf(p.name)),colors=['#536c61','#8a6957','#526c89','#9b6b76','#b49a61','#6e6488','#466d78','#a35f48'];
  const coat=colors[i%8],hair=['#302c29','#514039','#75604b','#92908b'][Math.floor(i/6)%4],skin=['#e7bc9a','#d7a17e','#f0cdb0'][i%3];

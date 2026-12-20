@@ -46,3 +46,7 @@ Télécharger [quai13-edition3-web.zip](releases/quai13-edition3-web.zip) et ext
 - `tools/` : outils auxiliaires de création de rendus.
 
 Avec Node.js 22 ou supérieur : `node --test tests/*.mjs`.
+
+## Préversion GitHub Pages — trois voyageurs
+
+La branche `feat/quai13-three-travelers` contient la préversion web à trois voyageurs par objet : [jouer](https://goldaj.github.io/object-inspector/) · [niveau Expert](https://goldaj.github.io/object-inspector/?niveau=5). Les 16 dossiers Expert utilisent des indices visuels à deux preuves. Les voyageurs bénéficient d'illustrations originales de type figurines artisanales, réutilisées par identité à tous les niveaux (atlas WebP, cache hors ligne). Voir [les assets de personnages](docs/portrait-assets.md). Les médias historiques et le déploiement privé restent distincts.
