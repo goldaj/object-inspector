@@ -76,7 +76,7 @@ test('upgrading a v4 round preserves physical specimen, owner, order and album; 
   const album={[key]:{first:true,name:person.name,letter:person.letter}};
   storage.setItem(storageKey,JSON.stringify({version:4,level:5,sound:true,album,runs:{5:{deck,index:deck.indexOf(key),started:true,round:{seed,tab:1,pin:2,misses:1,delivered:true}}}}));
   const state=readProgress(storage),r=state.runs[5].round;
-  assert.equal(state.version,5);assert.equal(r.generation,4);assert.equal(r.delivered,true);
+  assert.equal(state.version,6);assert.equal(r.generation,4);assert.equal(r.delivered,true);
   assert.deepEqual(state.album,album);assert.equal(r.tab,1);assert.equal(r.pin,2);
   assert.deepEqual(makeFile(catalogue.get(key),r.seed,true,r.generation),legacy);
   writeProgress(storage,state);assert.deepEqual(readProgress(storage),state);

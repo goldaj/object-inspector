@@ -11,6 +11,10 @@ const fs=require('node:fs');
   const page=await browser.newPage({viewport});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://127.0.0.1:8000/');
+  // Test the historical text-based route explicitly, even after the new
+  // authored cases become the default for fresh rounds.
+  await page.evaluate(async()=>{const {newRun,newRound}=await import('./desk.js');const r=newRun(1);r.round=newRound();localStorage.setItem('aoba.quai13.v3',JSON.stringify({version:6,level:1,sound:false,runs:{1:r},album:{},archive:{}}));});
+  await page.reload();
   await page.locator('#startBtn').click();
   await page.locator('[data-witness]').first().waitFor();
   assert.equal(await page.locator('[data-witness]').count(),3);

@@ -9,6 +9,7 @@ import {cabinetB} from './cabinet-b.js';
 import {heritageA} from './heritage-a.js';
 import {heritageB} from './heritage-b.js';
 import {mysteries} from './mysteries.js';
+import {caseworkFor,investigationFile} from './casework.js';
 
 const collection={...cabinetA,...cabinetB}, restorations={...heritageA,...heritageB};
 const fromBefore={...originalTargets,...newTargets};
@@ -25,7 +26,7 @@ for(const [kind,title] of Object.entries(familyNames)){
 }
 Object.assign(families,collection);
 export const levels=[
-  {name:'Averti',description:'L’ancien Expert. Trois voyageurs décrivent deux détails du même modèle.',axes:4,groups:2},
+  {name:'Averti',description:'Identités cachées, rapprochements et premières manipulations.',axes:4,groups:2},
   {name:'Spécialiste',description:'Compare deux détails parmi cinq particularités possibles.',axes:5,groups:2},
   {name:'Enquêteur',description:'Compare deux détails parmi six particularités possibles.',axes:6,groups:3},
   {name:'Orfèvre',description:'Compare deux détails parmi huit particularités possibles.',axes:8,groups:3},
@@ -60,6 +61,9 @@ function randomizer(seed){
 // building that set. Every name can therefore own the object in front of the player.
 export function makeFile(c,seed,original=false,generation=5){
   const rng=randomizer(seed),n=levels[c.level-1].axes;
+  const authored=generation===6&&caseworkFor(c.key);
+  if(authored)return investigationFile(authored,makeFile(c,seed,original,5),c,rng);
+  if(generation===6)generation=5;
   if(c.level===5&&(generation===5||['compass','camera','fan'].includes(c.kind)))return visualMystery(c,rng,generation);
   const pool=indices(n).filter(i=>i>=Math.max(0,n-3));
   const chosen=rng.mix(pool);
@@ -83,7 +87,7 @@ export function anchorFor(c,cue,bits){
   return {point:resolve(feature.point),normal:resolve(feature.normal)};
 }
 export function newRun(level){return {deck:makeDeck(level),index:0,round:null,started:false,replay:false};}
-export function newRound(){return {seed:randomSeed(),generation:5,tab:null,pin:null,claim:null,step:0,misses:0,delivered:false};}
+export function newRound(c){const generation=c&&caseworkFor(c.key)?6:5;return {seed:randomSeed(),generation,tab:null,pin:null,claim:null,step:0,misses:0,delivered:false,...(generation===6?{inspection:0}:{})};}
 export const oldCatalogue=former;
 
 // The owner matches both samples; each alternative matches exactly one.

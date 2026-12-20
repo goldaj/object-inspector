@@ -7,6 +7,8 @@ import {StationAudio} from './sound.js';
 import {services,twoDigits,shuffle} from './cases.js';
 import {renderEvidence} from './mysteries.js';
 import {portraitFor} from './portraits.js';
+import {caseworkFor} from './casework.js';
+import {investigationView,bindInvestigation} from './casework-view.js';
 import {catalogue,oldCatalogue,makeDeck,newRun,newRound,levels,familyIcons,makeFile,anchorFor} from './desk.js';
 import {readProgress,writeProgress,activeRun} from './save3.js';
 const $=id=>document.getElementById(id);
@@ -106,7 +108,7 @@ function setCameraTools(){
   $('zoomLabel').textContent='×'+Number(zoom.toFixed(1)).toLocaleString('fr');
 }
 function loadCase(){
-  const c=current();run().round??=newRound();file=makeFile(c,round().seed,!run().replay,round().generation);round().tab??=file.order[0];save();
+  const c=current();run().round??=newRound(c);file=makeFile(c,round().seed,!run().replay,round().generation);round().tab??=file.order[0];save();
   yaw=c.kind==='cat'?-.16:.12;tilt=0;targetYaw=null;velocity=0;zoom=1;pan={x:0,y:0};
   showHint=false;feedback='';resetGestures();lastTime=0;setCameraTools();
   $('caseNum').textContent=levelName().toLocaleUpperCase('fr')+' · '+twoDigits(run().index+1)+' / '+twoDigits(run().deck.length);
@@ -224,6 +226,7 @@ function travelerPortrait(p){
 }
 function deposition(id,caption=''){
   const c=current(),p=file.claims[id];
+  if(file.casework)return '<article class="deposition mystery-card casework-witness"><div class="mystery-person">'+travelerPortrait(p)+'<div><h3>'+esc(p.name)+'</h3><p>'+esc(p.story)+'</p></div></div><button class="primary" data-give="'+id+'">Choisir '+esc(p.name)+'</button></article>';
   if(file.mystery)return '<article class="deposition mystery-card"><div class="mystery-person">'+travelerPortrait(p)+'<div><h3>'+esc(p.name)+'</h3><p>'+esc(p.story)+'</p></div></div><div class="personal-evidence">'+renderEvidence(c.kind,0,p.guide)+renderEvidence(c.kind,1,p.jig)+'</div><button class="primary" data-give="'+id+'">Choisir '+esc(p.name)+'</button></article>';
   const phrases=p.axes.map(i=>cap(c.features[i].words[(p.signature>>i)&1]).replace(/[.!?]$/,'')+'.');
   return '<article class="deposition">'+(caption?'<span class="eyebrow">'+caption+'</span>':'')+'<h3>'+p.name+'</h3>'+travelerPortrait(p)+phrases.reduce((html,line,i)=>html+(i%2===0?'<p>':' ')+esc(line)+(i%2===1||i===phrases.length-1?'</p>':''),'')+'</article>';
@@ -232,6 +235,7 @@ function claimsView(record){
   const selected=record.tab??file.order[0],who=file.claims[selected],pinned=record.pin;
   const tabs=file.order.map(id=>'<button class="witness-tab '+(id===selected?'selected':'')+'" data-witness="'+id+'" aria-pressed="'+(id===selected)+'">'+file.claims[id].name+'</button>').join('');
   const two=pinned!=null&&pinned!==selected;
+  if(file.casework)return '<p class="case-lead">À qui appartient cet objet ? Examine-le et écoute les souvenirs des voyageurs.</p>'+investigationView(caseworkFor(file.casework),record.inspection)+'<div class="papers mystery-papers">'+file.order.map(id=>deposition(id)).join('')+'</div>';
   if(file.mystery)return '<p class="case-lead">Qui a perdu cet objet ? Rapproche les souvenirs et les échantillons personnels des traces sur l’objet.</p><div class="papers mystery-papers">'+file.order.map(id=>deposition(id)).join('')+'</div>';
   return '<p class="case-lead">Qui a perdu cet objet ? Lis les dépositions et examine-le à ton rythme.</p><div class="witness-tabs" role="group" aria-label="Dépositions des voyageurs">'+tabs+'</div><div class="papers'+(two?' two':'')+'">'+deposition(selected,two?'Déposition ouverte':'Déposition')+(two?deposition(pinned,'Fiche épinglée'):'')+'</div><div class="panel-actions"><button class="primary" data-give="'+selected+'">'+icon('stamp')+'Choisir '+who.name+'</button><button class="linkish" id="pinCard">'+icon('pin')+(pinned==null?'Épingler pour comparer':'Détacher la fiche')+'</button></div>';
 }
@@ -251,15 +255,16 @@ function drawPanel(){
   }
   if(record.delivered){
     const owner=file.claims[file.winner];
-    const details=owner.axes.map(i=>cap(c.features[i].words[(owner.signature>>i)&1]).replace(/[.!?]$/,'')).join(' ; ');
+    const details=file.casework?'':owner.axes.map(i=>cap(c.features[i].words[(owner.signature>>i)&1]).replace(/[.!?]$/,'')).join(' ; ');
     const exclusions=file.mystery?file.claims.filter(p=>p!==owner).map(p=>{const mismatches=p.axes.filter(i=>((p.signature>>i)&1)!==file.bits[i]);return p.name+' : '+mismatches.map(i=>i===7?'premier échantillon':'second échantillon').join(' et ')+' incompatible';}).join(' ; '):'';
-    const proof=file.mystery?details+'. Ces deux traces correspondent aux échantillons de '+owner.name+'. '+exclusions:details;
-    panel.innerHTML='<span class="postmark">'+icon('stamp')+'</span>'+caseHeading()+'<h2>Objet retrouvé !</h2><p class="case-lead">Les détails concordent : '+esc(proof)+'.</p><p class="letter">« '+esc(owner.letter)+' »</p><span class="sign">— '+owner.name+'</span><button class="primary next" id="nextCase">'+icon('ticket')+(run().index%4===3?'Clore le service':'Objet suivant')+'</button>';
+    const proof=file.casework?caseworkFor(file.casework).proof:file.mystery?details+'. Ces deux traces correspondent aux échantillons de '+owner.name+'. '+exclusions:details;
+    panel.innerHTML='<span class="postmark">'+icon('stamp')+'</span>'+caseHeading()+'<h2>Objet retrouvé !</h2><p class="case-lead">Les détails concordent : '+esc(proof.replace(/[.!?]$/,''))+'.</p><p class="letter">« '+esc(owner.letter)+' »</p><span class="sign">— '+owner.name+'</span><button class="primary next" id="nextCase">'+icon('ticket')+(run().index%4===3?'Clore le service':'Objet suivant')+'</button>';
     $('nextCase').onclick=advance;return;
   }
-  const hint=file.mystery?'Les deux échantillons comptent : compare leur forme avec les traces de réparation. Tourne l’objet et zoome librement pour regarder aussi le dos et les côtés.':locating?'Compare les deux dépositions. Une seule particularité change de forme entre ces deux exemplaires.':'Tu peux épingler une déposition et en ouvrir une autre. Pince ou écarte deux doigts pour régler le zoom. Fais-les glisser ensemble pour déplacer la vue. À la souris, utilise la molette et Majuscule + glisser.';
+  const hint=file.casework?'La vue rapprochée permet de manipuler ou d’observer une partie de l’objet et ses accessoires. Rien ne t’oblige à la consulter avant de choisir.':file.mystery?'Les deux échantillons comptent : compare leur forme avec les traces de réparation. Tourne l’objet et zoome librement pour regarder aussi le dos et les côtés.':locating?'Compare les deux dépositions. Une seule particularité change de forme entre ces deux exemplaires.':'Tu peux épingler une déposition et en ouvrir une autre. Pince ou écarte deux doigts pour régler le zoom. Fais-les glisser ensemble pour déplacer la vue. À la souris, utilise la molette et Majuscule + glisser.';
   const progress=[0,1,2,3].map(i=>'<i class="'+(i<run().index%4?'past':i===run().index%4?'now':'')+'"></i>').join('');
   panel.innerHTML=caseHeading()+'<h2>'+esc(c.title)+'</h2>'+(feedback?'<p class="verdict" role="status">'+esc(feedback)+'</p>':'')+(locating?locateView(record):claimsView(record))+'<p class="case-note" aria-live="polite">'+(showHint?hint:'')+'</p><div class="case-footer"><button class="linkish" id="hint">'+icon('bulb')+(showHint?'Fermer l’aide':'Aide de jeu')+'</button><span class="case-progress" aria-label="Dossier '+(run().index%4+1)+' sur 4">'+progress+'</span></div>';
+  if(file.casework)bindInvestigation(panel,caseworkFor(file.casework),record,save,state.sound);
   panel.querySelectorAll('[data-witness]').forEach(el=>el.onclick=()=>{record.tab=Number(el.dataset.witness);station.cue('paper');save();drawPanel();});
   panel.querySelectorAll('[data-give]').forEach(el=>el.onclick=()=>{
     const selected=Number(el.dataset.give);
