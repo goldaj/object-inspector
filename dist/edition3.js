@@ -5,6 +5,7 @@ import {worldHit} from './picking.js';
 import {buildOffice} from './office.js';
 import {StationAudio} from './sound.js';
 import {services,twoDigits,shuffle} from './cases.js';
+import {renderEvidence} from './mysteries.js';
 import {catalogue,oldCatalogue,makeDeck,newRun,newRound,levels,familyIcons,makeFile,anchorFor} from './desk.js';
 import {readProgress,writeProgress,activeRun} from './save3.js';
 const $=id=>document.getElementById(id);
@@ -104,7 +105,7 @@ function setCameraTools(){
   $('zoomLabel').textContent='×'+Number(zoom.toFixed(1)).toLocaleString('fr');
 }
 function loadCase(){
-  const c=current();run().round??=newRound();file=makeFile(c,round().seed,!run().replay);round().tab??=file.order[0];save();
+  const c=current();run().round??=newRound();file=makeFile(c,round().seed,!run().replay,round().generation);round().tab??=file.order[0];save();
   yaw=c.kind==='cat'?-.16:.12;tilt=0;targetYaw=null;velocity=0;zoom=1;pan={x:0,y:0};
   showHint=false;feedback='';resetGestures();lastTime=0;setCameraTools();
   $('caseNum').textContent=levelName().toLocaleUpperCase('fr')+' · '+twoDigits(run().index+1)+' / '+twoDigits(run().deck.length);
@@ -206,14 +207,8 @@ function pickDetail(x,y){
   if(record.delivered||record.claim==null)$('casePanel').scrollIntoView({block:'nearest'});
 }
 const caseHeading=()=>'<span class="eyebrow"><i></i>'+levelName()+' · Service '+twoDigits(1+Math.floor(run().index/4))+'</span>';
-function workshopPortrait(p){
- if(p.art==='fan')return '<svg viewBox="0 0 120 108" width="120" height="108" role="img" aria-label="Portrait et échantillons de réparation"><rect width="120" height="108" rx="8" fill="#eee5d4"/><path d="M25 67 Q60 42 95 67 V108 H25Z" fill="'+p.coat+'"/><ellipse cx="60" cy="33" rx="19" ry="24" fill="#e7bc9a"/><path d="M40 36 Q31 4 60 5 Q87 5 80 37 L70 19 Q51 31 40 36" fill="'+p.hair+'"/><circle cx="53" cy="35" r="2"/><circle cx="67" cy="35" r="2"/><rect x="12" y="65" width="44" height="36" rx="4" fill="#d4c6a9"/><circle cx="34" cy="83" r="4" fill="#705b48"/><path d="M34 83 C12 60 57 65  '+(p.guide?'43 90':'34 83')+'" fill="none" stroke="#925e50" stroke-width="2.5"/><rect x="64" y="65" width="44" height="36" rx="4" fill="#d4c6a9"/><path d="M70 83 H102 L86 '+(p.jig?70:96)+' Z" fill="#967857"/></svg>';
- const guide=p.guide?'M22 83 L48 69':'M22 83 L48 83';
- const jig=p.jig?88:80;
- return '<svg viewBox="0 0 120 108" width="120" height="108" role="img" aria-label="Portrait et deux gabarits de travail"><rect width="120" height="108" rx="8" fill="#eee5d4"/><path d="M25 67 Q60 42 95 67 V108 H25Z" fill="'+p.coat+'"/><ellipse cx="60" cy="33" rx="19" ry="24" fill="#e7bc9a"/><path d="M40 36 Q31 4 60 5 Q87 5 80 37 L70 19 Q51 31 40 36" fill="'+p.hair+'"/><circle cx="53" cy="35" r="2"/><circle cx="67" cy="35" r="2"/><path d="M55 46 Q60 49 65 46" fill="none" stroke="#925e50"/><rect x="14" y="65" width="43" height="34" rx="4" fill="#d4c6a9"/><path d="M22 83 H48" stroke="#777" stroke-dasharray="2 2"/><path d="'+guide+'" stroke="#433b32" stroke-width="3"/><rect x="64" y="65" width="42" height="34" rx="4" fill="#d4c6a9"/><path d="M80 70 V95" stroke="#777" stroke-dasharray="2 2"/><path d="M'+jig+' 73 V92" stroke="#433b32" stroke-width="4"/></svg>';
-}
 function travelerPortrait(p){
- const names=['Akemi','Ban','Chika','Daigo','Emi','Fumi','Goro','Hana','Isao','Jun','Kaede','Maki','Nana','Rei','Sora','Yuna','Nori','Hina','Keiko','Ren','Suzu','Yoko','Rina','Kai','Aoi','Itsuki','Mio','Toma','Yui','Riku','Nao','Koharu','Shin','Mizuki','Kenta','Ayame','Saki','Hibiki','Nozomi','Tsubasa'];
+ const names=['Akemi','Ban','Chika','Daigo','Emi','Fumi','Goro','Hana','Isao','Jun','Kaede','Maki','Nana','Rei','Sora','Yuna','Nori','Hina','Keiko','Ren','Suzu','Yoko','Rina','Kai','Aoi','Itsuki','Mio','Toma','Yui','Riku','Nao','Koharu','Shin','Mizuki','Kenta','Ayame','Saki','Hibiki','Nozomi','Tsubasa','Mina','Haru','Aki','Hoshi','Eri','Masao','Romi','Natsuki','Hideo'];
  const i=Math.max(0,names.indexOf(p.name)),colors=['#536c61','#8a6957','#526c89','#9b6b76','#b49a61','#6e6488','#466d78','#a35f48'];
  const coat=colors[i%8],hair=['#302c29','#514039','#75604b','#92908b'][Math.floor(i/6)%4],skin=['#e7bc9a','#d7a17e','#f0cdb0'][i%3];
  const style=i%4, glasses=i%5===0?'<g fill="none" stroke="#51483e" stroke-width="1.5"><rect x="41" y="33" width="15" height="10" rx="3"/><rect x="64" y="33" width="15" height="10" rx="3"/><path d="M56 37H64"/></g>':'';
@@ -222,7 +217,7 @@ function travelerPortrait(p){
 }
 function deposition(id,caption=''){
   const c=current(),p=file.claims[id];
-  if(file.mystery)return '<article class="deposition"><h3>'+esc(p.name)+'</h3>'+workshopPortrait(p)+'<p>'+esc(p.story)+'</p></article>';
+  if(file.mystery)return '<article class="deposition mystery-card"><div class="mystery-person">'+travelerPortrait(p)+'<div><h3>'+esc(p.name)+'</h3><p>'+esc(p.story)+'</p></div></div><div class="personal-evidence">'+renderEvidence(c.kind,0,p.guide)+renderEvidence(c.kind,1,p.jig)+'</div><button class="primary" data-give="'+id+'">Choisir '+esc(p.name)+'</button></article>';
   const phrases=p.axes.map(i=>cap(c.features[i].words[(p.signature>>i)&1]).replace(/[.!?]$/,'')+'.');
   return '<article class="deposition">'+(caption?'<span class="eyebrow">'+caption+'</span>':'')+'<h3>'+p.name+'</h3>'+travelerPortrait(p)+phrases.reduce((html,line,i)=>html+(i%2===0?'<p>':' ')+esc(line)+(i%2===1||i===phrases.length-1?'</p>':''),'')+'</article>';
 }
@@ -230,7 +225,7 @@ function claimsView(record){
   const selected=record.tab??file.order[0],who=file.claims[selected],pinned=record.pin;
   const tabs=file.order.map(id=>'<button class="witness-tab '+(id===selected?'selected':'')+'" data-witness="'+id+'" aria-pressed="'+(id===selected)+'">'+file.claims[id].name+'</button>').join('');
   const two=pinned!=null&&pinned!==selected;
-  if(file.mystery)return '<p class="case-lead">Observe les voyageurs, leurs gabarits et les traces de restauration. À qui appartient '+(file.mystery==='fan'?'l’éventail':file.mystery==='camera'?'l’appareil photo':'la boussole')+' ?</p><div class="papers">'+file.order.map(id=>deposition(id)+'<button class="primary" data-give="'+id+'">Choisir '+esc(file.claims[id].name)+'</button>').join('')+'</div>';
+  if(file.mystery)return '<p class="case-lead">Qui a perdu cet objet ? Rapproche les souvenirs et les échantillons personnels des traces sur l’objet.</p><div class="papers mystery-papers">'+file.order.map(id=>deposition(id)).join('')+'</div>';
   return '<p class="case-lead">Qui a perdu cet objet ? Lis les dépositions et examine-le à ton rythme.</p><div class="witness-tabs" role="group" aria-label="Dépositions des voyageurs">'+tabs+'</div><div class="papers'+(two?' two':'')+'">'+deposition(selected,two?'Déposition ouverte':'Déposition')+(two?deposition(pinned,'Fiche épinglée'):'')+'</div><div class="panel-actions"><button class="primary" data-give="'+selected+'">'+icon('stamp')+'Choisir '+who.name+'</button><button class="linkish" id="pinCard">'+icon('pin')+(pinned==null?'Épingler pour comparer':'Détacher la fiche')+'</button></div>';
 }
 function locateView(record){
@@ -249,11 +244,13 @@ function drawPanel(){
   }
   if(record.delivered){
     const owner=file.claims[file.winner];
-    const proof=file.mystery==='fan'?'Les échantillons de '+owner.name+' correspondent à la fermeture du lacet et à l’orientation du coin de papier réparé. Les autres voyageurs ne concordent que partiellement':file.mystery==='camera'?'Les outils de '+owner.name+' correspondent au décalage du trait de la semelle et au passage du trait sur le plomb de contrôle. Les autres ateliers ne concordent que partiellement':file.mystery?'Les deux gabarits de '+owner.name+' correspondent à la direction du trait de contrôle et à la position de la soudure. Les autres ateliers ne concordent que partiellement':owner.axes.map(i=>cap(c.features[i].words[(owner.signature>>i)&1]).replace(/[.!?]$/,'')).join(' ; ');
+    const details=owner.axes.map(i=>cap(c.features[i].words[(owner.signature>>i)&1]).replace(/[.!?]$/,'')).join(' ; ');
+    const exclusions=file.mystery?file.claims.filter(p=>p!==owner).map(p=>{const mismatches=p.axes.filter(i=>((p.signature>>i)&1)!==file.bits[i]);return p.name+' : '+mismatches.map(i=>i===7?'premier échantillon':'second échantillon').join(' et ')+' incompatible';}).join(' ; '):'';
+    const proof=file.mystery?details+'. Ces deux traces correspondent aux échantillons de '+owner.name+'. '+exclusions:details;
     panel.innerHTML='<span class="postmark">'+icon('stamp')+'</span>'+caseHeading()+'<h2>Objet retrouvé !</h2><p class="case-lead">Les détails concordent : '+esc(proof)+'.</p><p class="letter">« '+esc(owner.letter)+' »</p><span class="sign">— '+owner.name+'</span><button class="primary next" id="nextCase">'+icon('ticket')+(run().index%4===3?'Clore le service':'Objet suivant')+'</button>';
     $('nextCase').onclick=advance;return;
   }
-  const hint=locating?'Compare les deux dépositions. Une seule particularité change de forme entre ces deux exemplaires.':'Tu peux épingler une déposition et en ouvrir une autre. Pince ou écarte deux doigts pour régler le zoom. Fais-les glisser ensemble pour déplacer la vue. À la souris, utilise la molette et Majuscule + glisser.';
+  const hint=file.mystery?'Les deux échantillons comptent : compare leur forme avec les traces de réparation. Tourne l’objet et zoome librement pour regarder aussi le dos et les côtés.':locating?'Compare les deux dépositions. Une seule particularité change de forme entre ces deux exemplaires.':'Tu peux épingler une déposition et en ouvrir une autre. Pince ou écarte deux doigts pour régler le zoom. Fais-les glisser ensemble pour déplacer la vue. À la souris, utilise la molette et Majuscule + glisser.';
   const progress=[0,1,2,3].map(i=>'<i class="'+(i<run().index%4?'past':i===run().index%4?'now':'')+'"></i>').join('');
   panel.innerHTML=caseHeading()+'<h2>'+esc(c.title)+'</h2>'+(feedback?'<p class="verdict" role="status">'+esc(feedback)+'</p>':'')+(locating?locateView(record):claimsView(record))+'<p class="case-note" aria-live="polite">'+(showHint?hint:'')+'</p><div class="case-footer"><button class="linkish" id="hint">'+icon('bulb')+(showHint?'Fermer l’aide':'Aide de jeu')+'</button><span class="case-progress" aria-label="Dossier '+(run().index%4+1)+' sur 4">'+progress+'</span></div>';
   panel.querySelectorAll('[data-witness]').forEach(el=>el.onclick=()=>{record.tab=Number(el.dataset.witness);station.cue('paper');save();drawPanel();});

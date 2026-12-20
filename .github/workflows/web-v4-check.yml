@@ -13,14 +13,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --experimental-default-type=module --test tests/three-travelers.test.mjs
+      - run: npm test
       - run: find dist -name '*.js' -exec node --experimental-default-type=module --check {} \;
       - run: npm install --no-save playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: |
           python3 -m http.server 8000 --directory dist &
           for i in {1..20}; do curl -fsS http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
-          node tests/browser-smoke.cjs
+          SCREENSHOT_DIR=audit-screens node tests/browser-smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quai13-audit-first-three
+          path: audit-screens/
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
           name: quai13-web-preview

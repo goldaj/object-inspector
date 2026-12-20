@@ -29,3 +29,18 @@ Yui : « J'ai repeint le mien après une chute. » Aki : « J'ai changé le capo
 
 ## Validation
 Chaque dossier : identifiant stable, niveau 1–5, famille/asset, candidats (max. 3), propriétaire unique, preuve(s), contre-indices, explication, détails neutres. Vérifier que le rendu affiche vraiment chaque preuve accessible sans surlignage ni checklist préalable ; éviter ambiguïtés et biais de position du bon candidat. Longueur des récits comparable entre niveaux. Tester les cinq niveaux sans aide sur mobile ; mesurer difficulté empirique plutôt que supposer qu'un grand nombre de détails suffit.
+
+## Dossiers visuels Expert — branche trois voyageurs
+
+Les 16 familles Expert disposent désormais de deux échantillons personnels dessinés pour les particularités 7 et 8 du modèle réel. Les 48 personnages (portraits SVG provisoires) racontent brièvement la provenance de leurs pièces : calques, empreintes, gabarits, chutes de matériau ou croquis d'entretien. Le texte ne donne pas les valeurs des preuves. Les quatre niveaux précédents gardent leurs dépositions textuelles.
+
+Audit des trois pilotes :
+- **Boussole** : ancien calque inversé entre direction parallèle et oblique ; rétabli depuis la géométrie de `heritage-a.js`. L'anneau est maintenant matérialisé pour que l'axe du col serve de référence.
+- **Appareil photo** : anciens pictogrammes repris de la boussole ; remplacés par la semelle avec vis et le plomb circulaire, selon les positions des traits sur le modèle.
+- **Éventail** : retour du lacet visible par rapport à la cheville ; reprise triangulaire située dans une silhouette de papier avec axe visible.
+- **Logique commune** : auparavant, suivant le tirage, un des deux indices pouvait à lui seul identifier l'objet. La génération 5 fait correspondre exactement un indice à chacun des deux autres voyageurs et les deux au propriétaire ; quatre combinaisons physiques et trois propriétaires possibles. Les positions des fiches sont mélangées. Ce principe s'applique également aux nouveaux dossiers des quatre autres niveaux.
+- **Migrations** : sauvegarde version 5 ; les dossiers actifs des versions 3 et 4 conservent leur ancienne génération (même objet, identité, ordre, lettre et avancement). Les nouveaux dossiers utilisent la génération 5. Cache hors ligne renouvelé avec le module des échantillons.
+
+Les 13 autres familles sont traitées avec des dessins propres à leurs traces existantes, sans nouvelle géométrie. Pour la validation, `npm test` comprend des tests d'unicité sur les 80 dossiers, de nécessité indépendante des deux preuves dans chaque Expert (256 graines par famille), des migrations et des gestes. Les deux workflows exécutent désormais toute la suite. Le test Playwright parcourt les 16 Expert sur deux tailles d'écran, tente un mauvais choix puis le bon, vérifie les portraits et échantillons, les lettres, le rechargement et l'absence de débordement horizontal. Les captures des trois pilotes sont publiées comme artefact de contrôle dans le workflow de vérification.
+
+**Limites** : ces tests contrôlent la cohérence du code et non la facilité réelle à repérer les marques en 3D. Le niveau de difficulté, les contrastes et les gestes tactiles demandent encore une revue visuelle des captures, un essai sur téléphone physique et des joueurs témoins. Les portraits restent des SVG temporaires ; aucune image finale de personnage n'a été créée.

@@ -8,6 +8,7 @@ import {cabinetA} from './cabinet-a.js';
 import {cabinetB} from './cabinet-b.js';
 import {heritageA} from './heritage-a.js';
 import {heritageB} from './heritage-b.js';
+import {mysteries} from './mysteries.js';
 
 const collection={...cabinetA,...cabinetB}, restorations={...heritageA,...heritageB};
 const fromBefore={...originalTargets,...newTargets};
@@ -57,17 +58,16 @@ function randomizer(seed){
 }
 // Each deposition describes a possible specimen. The independent draw is made after
 // building that set. Every name can therefore own the object in front of the player.
-export function makeFile(c,seed,original=false){
+export function makeFile(c,seed,original=false,generation=5){
   const rng=randomizer(seed),n=levels[c.level-1].axes;
-  if(c.kind==='compass'&&c.level===5)return compassMystery(c,rng);
-  if(c.kind==='camera'&&c.level===5)return cameraMystery(c,rng);
-  if(c.kind==='fan'&&c.level===5)return fanMystery(c,rng);
+  if(c.level===5&&(generation===5||['compass','camera','fan'].includes(c.kind)))return visualMystery(c,rng,generation);
   const pool=indices(n).filter(i=>i>=Math.max(0,n-3));
   const chosen=rng.mix(pool);
   const a=chosen[0],b=chosen[1];
-  const codes=[0,oneBit(a),oneBit(b)];
+  let codes=[0,oneBit(a),oneBit(b)];
   let base=rng.int(512);
   const winner=rng.int(3);
+  if(generation===5)codes=independentCodes(a,b,winner);
   if(original&&c.level===1&&restorations[c.kind]){
     const old=caseBits(c.kind,5).reduce((a,v,i)=>a|(v<<i),0);
     base=(base&~15)|((old^codes[winner])&15);
@@ -83,46 +83,23 @@ export function anchorFor(c,cue,bits){
   return {point:resolve(feature.point),normal:resolve(feature.normal)};
 }
 export function newRun(level){return {deck:makeDeck(level),index:0,round:null,started:false,replay:false};}
-export function newRound(){return {seed:randomSeed(),tab:null,pin:null,claim:null,step:0,misses:0,delivered:false};}
+export function newRound(){return {seed:randomSeed(),generation:5,tab:null,pin:null,claim:null,step:0,misses:0,delivered:false};}
 export const oldCatalogue=former;
 
-// Authored deduction pilot: workshop habits and visible tool samples, not literal object descriptions.
-function compassMystery(c,rng){
- const a=7,b=8,base=rng.int(512)&~((1<<a)|(1<<b));
- const codes=[0,1<<a,1<<b],winner=rng.int(3);
- const profiles=[
- {name:'Mina',coat:'#536c61',hair:'#47372e',guide:0,jig:0,story:'Je termine les restaurations dans mon atelier. Je travaille toujours avec mes deux gabarits.'},
- {name:'Haru',coat:'#8a6957',hair:'#302c29',guide:1,jig:0,story:'Je restaure les instruments anciens. Mes gabarits ne quittent jamais ma sacoche.'},
- {name:'Ren',coat:'#526c89',hair:'#514039',guide:0,jig:1,story:'Je viens de fermer mon atelier. Je garde mes outils de réglage avec moi.'}
- ];
- const claims=profiles.map((p,id)=>({...p,signature:base^codes[id],axes:[a,b],letter:c.letters[id%c.letters.length]}));
- const partners=codes.map((code,id)=>codes.flatMap((other,j)=>j===id?[]:[{other:j,cue:[a,b].find(i=>(code^other)&(1<<i))}]));
- return {winner,bits:valueBits(base^codes[winner]),claims,partners,order:rng.mix([0,1,2]),mystery:true};
+// The owner matches both samples; each alternative matches exactly one.
+// Random ownership and placement remain independent of the two evidence values.
+function independentCodes(a,b,winner){
+  const codes=[0,0,0],others=[0,1,2].filter(id=>id!==winner);
+  codes[others[0]]=oneBit(a);codes[others[1]]=oneBit(b);
+  return codes;
 }
-
-// Camera workshop: the offset guide and seal template identify the repairer.
-function cameraMystery(c,rng){
- const a=7,b=8,base=rng.int(512)&~((1<<a)|(1<<b));
- const codes=[0,1<<a,1<<b],winner=rng.int(3);
- const profiles=[
- {name:'Akemi',coat:'#775b69',hair:'#392d29',guide:0,jig:0,story:'Je répare les appareils de presse. Je conserve mes deux gabarits de contrôle.'},
- {name:'Daigo',coat:'#586c79',hair:'#302c29',guide:1,jig:0,story:'Je travaille dans un studio. Mes outils de réglage sont dans ma sacoche.'},
- {name:'Yuna',coat:'#80764e',hair:'#514039',guide:0,jig:1,story:'Je restaure les appareils argentiques. Je rapporte mes outils de contrôle chez moi.'}
- ];
- const claims=profiles.map((p,id)=>({...p,signature:base^codes[id],axes:[a,b],letter:c.letters[id%c.letters.length]}));
- const partners=codes.map((code,id)=>codes.flatMap((other,j)=>j===id?[]:[{other:j,cue:[a,b].find(i=>(code^other)&(1<<i))}]));
- return {winner,bits:valueBits(base^codes[winner]),claims,partners,order:rng.mix([0,1,2]),mystery:'camera'};
-}
-
-function fanMystery(c,rng){
- const a=7,b=8,base=rng.int(512)&~((1<<a)|(1<<b));
- const codes=[0,1<<a,1<<b],winner=rng.int(3);
- const profiles=[
- {name:'Chika',coat:'#866477',hair:'#392d29',guide:0,jig:0,story:'Je répare les éventails pour le théâtre. Voici mes échantillons de couture et de papier.'},
- {name:'Fumi',coat:'#607b66',hair:'#302c29',guide:1,jig:0,story:'Je prépare les accessoires du prochain spectacle. Je garde mes essais de réparation.'},
- {name:'Isao',coat:'#78674d',hair:'#514039',guide:0,jig:1,story:'Je restaure les éventails anciens. Ces échantillons me servent de référence.'}
- ];
- const claims=profiles.map((p,id)=>({...p,signature:base^codes[id],axes:[a,b],letter:c.letters[id%c.letters.length],art:'fan'}));
- const partners=codes.map((code,id)=>codes.flatMap((other,j)=>j===id?[]:[{other:j,cue:[a,b].find(i=>(code^other)&(1<<i))}]));
- return {winner,bits:valueBits(base^codes[winner]),claims,partners,order:rng.mix([0,1,2]),mystery:'fan'};
+function visualMystery(c,rng,generation){
+  const a=7,b=8,base=generation===4?rng.int(512)&~(oneBit(a)|oneBit(b)):rng.int(512);
+  const winner=rng.int(3),codes=generation===4?[0,oneBit(a),oneBit(b)]:independentCodes(a,b,winner);
+  const claims=mysteries[c.kind].profiles.map((p,id)=>{
+    const signature=base^codes[id];
+    return {...p,signature,axes:[a,b],letter:c.letters[id%c.letters.length],guide:(signature>>a)&1,jig:(signature>>b)&1,art:c.kind};
+  });
+  const partners=codes.map((code,id)=>codes.flatMap((other,j)=>j===id?[]:[{other:j,cue:[a,b].find(i=>(code^other)&oneBit(i))}]));
+  return {winner,bits:valueBits(base^codes[winner]),claims,partners,order:rng.mix([0,1,2]),mystery:c.kind};
 }

@@ -1,11 +1,11 @@
 // Install the complete edition as one transaction, keeping the previous offline
 // game available if a train loses its connection during the update.
-const cacheName='quai13-guichet-03';
+const cacheName='quai13-guichet-04';
 const core=[
   './','./index.html','./manifest.webmanifest','./style.css?edition=3',
   './station.svg','./station-192.png','./station-512.png','./station-mask.png',
   './cover.webp','./office-fallback.webp',
-  './edition3.js','./edition3.js?edition=3','./desk.js','./save3.js','./inspection.js',
+  './edition3.js','./edition3.js?edition=3','./desk.js','./mysteries.js','./save3.js','./inspection.js',
   './cases.js','./investigations.js','./catalogue.js','./progress.js',
   './cabinet-a.js','./cabinet-b.js','./heritage-a.js','./heritage-b.js',
   './new-objects.js','./new-evidence.js','./original-evidence.js',

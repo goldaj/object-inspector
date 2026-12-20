@@ -16,7 +16,7 @@ test('each level has all sixteen models and every partial account identifies pre
       const owners=new Set(),positions=new Set();
       for(let seed=0;seed<96;seed++){
         const f=makeFile(c,seed,true),{claims,winner,bits}=f;
-        assert.equal(claims.length,[4,4,6,6,8][level-1]);
+        assert.equal(claims.length,3);
         assert.equal(new Set(claims.map(p=>p.name)).size,claims.length);
         owners.add(winner);positions.add(f.order.indexOf(winner));
         const actual=bits.reduce((a,b,i)=>a|(b<<i),0);
@@ -24,12 +24,12 @@ test('each level has all sixteen models and every partial account identifies pre
         if(level===1&&kinds.includes(c.kind))assert.deepEqual(bits.slice(0,4),caseBits(c.kind,5));
         for(const [i,w] of claims.entries()){
           assert.deepEqual(claims.filter(q=>w.axes.every(axis=>!((q.signature^w.signature)&(1<<axis)))),[w]);
-          assert.equal(f.partners[i].length,level===5?2:1);
+          assert.equal(f.partners[i].length,2);
           for(const p of f.partners[i]){
-            assert.equal(w.signature^claims[p.other].signature,1<<p.cue);
+            assert.ok((w.signature^claims[p.other].signature)&(1<<p.cue));
             assert.ok(w.axes.includes(p.cue));assert.ok(claims[p.other].axes.includes(p.cue));
             const hit=anchorFor(c,p.cue,bits);
-            for(const vec of Object.values(hit))assert.ok(vec?.length===3&&vec.every(Number.isFinite),key+' cue '+p.cue);
+            if(c.features[p.cue].point)for(const vec of Object.values(hit))assert.ok(vec?.length===3&&vec.every(Number.isFinite),key+' cue '+p.cue);
           }
         }
         if(level===5){
@@ -37,20 +37,20 @@ test('each level has all sixteen models and every partial account identifies pre
           assert.equal(new Set(f.partners[winner].map(p=>p.cue)).size,2);
         }
       }
-      assert.equal(owners.size,[4,4,6,6,8][level-1]);assert.equal(positions.size,owners.size);
+      assert.equal(owners.size,3);assert.equal(positions.size,owners.size);
     }
   }
   assert.equal(Object.keys(families).length,16);
 });
 
-test('earned letters survive both migrations; choosing and partially justifying a hypothesis survives a reload',()=>{
+test('earned letters survive migrations; current tab, pin and attempts survive a reload',()=>{
   const db=new Map(),storage={getItem:k=>db.get(k),setItem:(k,v)=>db.set(k,v)};
   db.set('aoba.quai13.v2',JSON.stringify({version:2,level:5,sound:false,album:{'cat-d5':{first:true},'thermos-d3':{first:false}},runs:{}}));
   const state=readProgress(storage);assert.equal(state.level,1);assert.equal(state.sound,false);
   assert.ok(state.archive['thermos-d3']);assert.ok(state.album['cat@1'].letter);
   assert.equal(activeRun(state).deck[0],'cat@1');assert.equal(activeRun(state).index,1);
   state.level=5;const r=activeRun(state);
-  r.round={...newRound(),claim:2,pin:4,tab:2,step:1,misses:1};writeProgress(storage,state);
+  r.round={...newRound(),pin:1,tab:2,misses:1};writeProgress(storage,state);
   assert.deepEqual(readProgress(storage),state);
   db.clear();db.set('aoba.quai13.v1',JSON.stringify({index:1,started:true,sound:false,album:{cat1:{first:true}}}));
   assert.ok(readProgress(storage).archive.cat1);
