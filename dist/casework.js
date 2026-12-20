@@ -4,8 +4,10 @@
 // of its contents, accessories, working parts or associated documents.
 import {firstInvestigations} from './casework-a.js';
 import {secondInvestigations} from './casework-b.js';
+import {thirdInvestigations} from './casework-c.js';
+import {fourthInvestigations} from './casework-d.js';
 export const investigations = Object.freeze(Object.fromEntries(
-  [...firstInvestigations,...secondInvestigations].map(x=>[x.key,Object.freeze(x)])
+  [...firstInvestigations,...secondInvestigations,...thirdInvestigations,...fourthInvestigations].map(x=>[x.key,Object.freeze(x)])
 ));
 export const caseworkFor = key=>Object.hasOwn(investigations,key)?investigations[key]:null;
 export function evidenceFacts(d){
@@ -23,12 +25,14 @@ export function evidenceFacts(d){
     case 'dial': return [e.station,e.program].filter(Boolean);
     case 'fragment': return [e.parts.join('')];
     case 'layers': return [e.layers[0].name,e.layers.at(-1).name,e.repair].filter(Boolean);
-    case 'timeline': return [e.events.at(-1).mark,e.events.map(x=>x.mark).join(' → ')];
+    case 'timeline': {const history=[...e.events].sort((a,b)=>(a.rank??0)-(b.rank??0));return [history.at(-1).mark,history.map(x=>x.mark).join(' → ')];}
     case 'mechanism': return [e.outcome,e.condition].filter(Boolean);
     case 'route': return [e.stops.at(-1),e.stops.join(' → ')];
     case 'trace': return [e.direction,e.origin,e.detail].filter(Boolean);
     case 'focus': return [e.mark,e.detail].filter(Boolean);
     case 'fold': return [e.mark,e.detail].filter(Boolean);
+    case 'balance':return [String(e.mass)+' g',e.material].filter(Boolean);
+    case 'composite':return [...new Set(e.views.flatMap(v=>evidenceFacts(v)))];
     default: throw new Error('Unknown casework mechanic: '+d.mechanic);
   }
 }
@@ -50,6 +54,8 @@ export function inspectionMax(d){
   const e=d.evidence;
   switch(d.mechanic){
     case 'photo':return e.frames.length-1;
+    case 'balance':return e.refs.length-1;
+    case 'composite':return e.views.reduce((n,view)=>n+inspectionMax(view)+1,0)-1;
     case 'layers':return e.layers.length-1;
     case 'timeline':return e.events.length-1;
     case 'route':return e.stops.length-1;

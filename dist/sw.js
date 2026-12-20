@@ -1,13 +1,13 @@
 // Install the complete edition as one transaction, keeping the previous offline
 // game available if a train loses its connection during the update.
-const cacheName='quai13-guichet-06a';
+const cacheName='quai13-guichet-06b';
 const core=[
   './','./index.html','./manifest.webmanifest','./style.css?edition=3',
   './station.svg','./station-192.png','./station-512.png','./station-mask.png',
   './cover.webp','./office-fallback.webp',
   './portraits/travelers-01.webp','./portraits/travelers-02.webp','./portraits/travelers-03.webp',
   './portraits/travelers-04.webp','./portraits/ban.webp',
-  './edition3.js','./edition3.js?edition=3','./desk.js','./casework.js','./casework-a.js','./casework-b.js','./casework-view.js','./mysteries.js','./portraits.js','./save3.js','./inspection.js',
+  './edition3.js','./edition3.js?edition=3','./desk.js','./casework.js','./casework-a.js','./casework-b.js','./casework-c.js','./casework-d.js','./casework-view.js','./mysteries.js','./portraits.js','./save3.js','./inspection.js',
   './cases.js','./investigations.js','./catalogue.js','./progress.js',
   './cabinet-a.js','./cabinet-b.js','./heritage-a.js','./heritage-b.js',
   './new-objects.js','./new-evidence.js','./original-evidence.js',

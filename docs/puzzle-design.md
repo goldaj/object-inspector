@@ -50,3 +50,7 @@ Les 13 autres familles sont traitées avec des dessins propres à leurs traces e
 ## Diversification — lot 1 (Averti)
 
 16 dossiers Averti réécrits, 14 mécaniques de vue rapprochée dédiées : signatures, motif, emboîtement, cadran radio, capot, négatifs, mélodie, pli, éclairage, sonnerie, mise au point, reflet, fragments et trajet. L'objet 3D d'origine reste manipulable ; les vues rapprochées représentent en illustration vectorielle les pièces, intérieurs et documents associés. Les contrôles sont facultatifs, les trois récits et choix sont immédiatement accessibles. Les 16 Expert ne changent pas. Génération 6 pour les nouveaux dossiers effectivement disponibles, anciennes générations conservées pour les parties en cours. Les manipulations sont mémorisées. Les 16 dossiers ont un récit et une preuve écrits spécifiquement, pas une permutation de deux indices. Les niveaux 2–4 attendent les lots suivants.
+
+## Diversification — lot 2 (Spécialiste)
+
+16 dossiers supplémentaires : émail stratifié, transmissions et antenne manipulées, chute, papier coincé, photogramme, oxydation, compartiments, phrase musicale, attelage, reflet, historique de réparations, trajet, pli, étiquette et photographie. Les candidats décrivent des situations distinctes ; la preuve est déduite des valeurs effectivement dessinées ou manipulées. Les vues rapprochées restent des illustrations schématiques, pas des pièces 3D démontables. Ajout du support des dossiers composites et de la balance pour les prochains lots, sans activer de dossier incomplet.

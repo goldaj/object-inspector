@@ -53,10 +53,19 @@ const controls={
  timeline:['Feuilleter les étiquettes','Étiquette'],mechanism:['Actionner le mécanisme','Position'],
  route:['Dérouler le ticket','Compostage'],trace:['Tourner le détail','Profil'],
  focus:['Faire la mise au point','Mise au point'],fold:['Déplier le papier','Pli'],
- pair:['Faire pivoter la pièce','Orientation'],motif:['','']
+ pair:['Faire pivoter la pièce','Orientation'],motif:['',''],
+ balance:['Changer le poids de référence','Contrepoids'],composite:['Changer de vue / manipuler','Examen libre']
 };
 export function inspectionVisual(d,raw=0){
  const e=d.evidence,v=inspectionState(d,raw),surface=e.surface||d.title;
+ if(d.mechanic==='composite'){
+  let index=v;
+  for(const view of e.views){
+   const count=inspectionMax(view)+1;
+   if(index<count){const art=inspectionVisual(view,index);return {...art,observation:(view.title?view.title+' — ':'')+art.observation,svg:art.svg.replace('aria-label="','aria-label="'+esc(view.title||'Vue')+' : ')};}
+   index-=count;
+  }
+ }
  let s='',observation='';
  switch(d.mechanic){
  case 'inscription':{
@@ -145,6 +154,47 @@ export function inspectionVisual(d,raw=0){
   observation='Étiquette '+(v+1)+' : '+el.date+', '+el.mark+(el.note?' · '+el.note:'');break;
  }
  case 'mechanism':{
+  if(e.mode==='antenna'){
+   s=rect(32,61,256,89,'#7c7564',wood,10)+rect(46,74,108,52,'#d7c8a9',wood,4);
+   for(let j=0;j<7;j++)s+=line(57,78+j*6,144,78+j*6,'#84765c',1);
+   const length=e.outcome==='antenne sortie'?25+v*13:25;
+   s+=line(56,60,56,60-length,gold,5)+circle(56,60-length,4,gold);
+   s+=circle(231,108,26,'#d2ba84',wood)+line(231,108,231+Math.sin(v*.9)*18,108-Math.cos(v*.9)*18,ink,3);
+   s+=line(173,85,200,85,wood,3)+(v===3&&e.outcome==='antenne rentrée'?line(211,85,220,85,wood,3):line(200,85,221,85,wood,3));
+   if(v===3)s+=t(160,168,e.outcome+' · '+e.condition,11);
+   observation=v===3?'Fin de course : '+e.outcome+' ; '+e.condition:'Le sélecteur tourne ; observe l’antenne.';
+   break;
+  }
+  if(e.mode==='gear'||e.mode==='brake'){
+   s=rect(32,28,256,120,'#92886d',wood,8)+line(72,88,247,88,wood,8);
+   for(const [x,name] of [[85,'avant'],[235,'arrière']]){
+    const moving=e.outcome==='deux roues'||e.outcome.includes(name),ang=moving?v*43:0;
+    s+='<g transform="rotate('+ang+' '+x+' 88)">'+circle(x,88,40,'#6b6d59',wood)+circle(x,88,30,'#c7ab71',ink)+line(x-29,88,x+29,88,ink,3)+line(x,59,x,117,ink,3)+circle(x,88,9,gold)+'</g>'+t(x,141,name,11,cream);
+   }
+   s+=circle(160,88,23,'#d5af66',wood)+line(160,88,160+Math.sin(v)*17,88-Math.cos(v)*17,red,4);
+   if(v===3)s+=t(160,16,e.outcome+' · '+e.condition,11);
+   observation=v===3?'Fin de course : '+e.outcome+' ; '+e.condition:'La transmission est actionnée. Observe les deux roues.';
+   break;
+  }
+  if(e.mode==='shutter'||e.mode==='gate'||e.mode==='spool'||e.mode==='spring'){
+   s=rect(38,23,244,131,'#8f856b',wood,9);
+   if(e.mode==='shutter'){
+    s+=circle(160,88,53,'#544b3e',gold);
+    const opening=e.outcome==='obturateur fermé'?5:10+v*11;
+    for(let i=0;i<6;i++)s+='<path d="M160 35L208 70L160 '+(88-opening)+' Z" transform="rotate('+(i*60+v*5)+' 160 88)" fill="#b9ac86" stroke="#6b6654"/>';
+    s+=circle(160,88,opening,'#ece1be',ink);
+   }else if(e.mode==='gate'){
+    const offset=e.outcome==='loquet bloqué'?0:v*15;s+=rect(66,57,188,60,'#d6bd8b',wood)+rect(92+offset,73,104,27,gold,wood)+circle(134+offset,86,6,red);
+   }else if(e.mode==='spool'){
+    for(const x of [91,229])s+='<g transform="rotate('+(x===91?v*45:e.outcome==='bobine droite immobile'?0:-v*45)+' '+x+' 88)">'+circle(x,88,42,'#d0b680',ink)+circle(x,88,11,ink,gold)+line(x-26,88,x+26,88,ink,4)+line(x,62,x,114,ink,4)+'</g>';
+    s+=line(91,129,229,129,wood,3);
+   }else{
+    s+=rect(73,51,174,79,'#c6b592',wood,6);let path='M92 88';for(let j=0;j<7;j++)path+='l'+(16-v*2)+' '+(j%2?25:-25);
+    s+='<path d="'+path+'" stroke="#8c7044" stroke-width="5" fill="none"/>'+rect(196-v*13,64,14,47,red,wood);
+   }
+   if(v===3)s+=t(160,168,e.outcome+(e.condition?' · '+e.condition:''),11);
+   observation=v===3?'Fin de course : '+e.outcome+(e.condition?' · '+e.condition:''):'Actionnement '+(v+1)+'/4.';break;
+  }
   const angle=v*35-35;
   s=rect(29,23,262,133,'#a39c81',wood,8)+circle(88,92,42,'#9a8058',wood)+circle(88,92,13,gold);
   s+='<g transform="rotate('+angle+' 88 92)">'+line(88,92,128,92,ink,6)+circle(128,92,10,gold);
@@ -152,6 +202,13 @@ export function inspectionVisual(d,raw=0){
   s+='</g>'+rect(151,57,117,71,'#e5d7b6',wood,4)+rect(162,68,95,49,v===3?'#8aa393':'#c8af83',wood,2);
   if(v===3)s+=t(210,91,e.outcome,12)+t(210,107,e.condition||'',10);else s+=line(168,91,251,91,wood,4);
   observation=v===3?'En fin de course : '+e.outcome+(e.condition?' · '+e.condition:''):'Le mécanisme se déplace ('+(v+1)+'/4).';break;
+ }
+ case 'balance':{
+  const diff=e.mass-e.refs[v],angle=diff===0?0:diff>0?-12:12;
+  s=rect(42,140,236,12,'#8e7451',wood,4)+line(160,140,160,52,wood,6)+circle(160,52,6,gold);
+  s+='<g transform="rotate('+angle+' 160 52)">'+line(58,52,262,52,ink,4)+line(58,52,58,98,wood,2)+line(262,52,262,98,wood,2)+rect(22,98,72,8,gold,wood,2)+rect(226,98,72,8,gold,wood,2)+rect(30,70,56,28,'#a68b60',wood,4)+t(58,88,e.material||'pièce',11,ink)+rect(239,71,46,27,'#87928b',ink,4)+t(262,89,e.refs[v]+' g',12,cream)+'</g>';
+  observation=diff===0?'Plateaux à l’équilibre avec '+e.refs[v]+' g.':diff>0?'Le plateau de l’objet est plus lourd que '+e.refs[v]+' g.':'Le plateau de l’objet est plus léger que '+e.refs[v]+' g.';
+  break;
  }
  case 'route':{
   s=paper(28,22,264,130)+line(52,87,270,87,ink,2);
@@ -174,12 +231,14 @@ export function inspectionVisual(d,raw=0){
   observation=v===2?'Détail net : '+e.mark+(e.detail?' · '+e.detail:''):'Le détail est flou ; mise au point '+(v+1)+'/4.';break;
  }
  case 'fold':{
+  const ang=[-24,24,0,-13][v];
   s=rect(29,26,262,118,'#e1c99b',wood,2);
-  const ang=[-24,24,0,-13][v];s+=paper(56,44,104,83)+'<g transform="rotate('+ang+' 160 85)">'+paper(160,44,104,83)+'</g>'+line(160,45,160,126,'#a58c64',1.5);
-  if(v===2)s+=symbol(e.mark,160,84,38,red)+t(160,118,e.detail||'',10,wood);
-  else s+=symbol(e.mark,120,82,20,red)+line(181,74,222,96,red,2);
-  observation=v===2?'Motif réuni : '+e.mark+(e.detail?' · '+e.detail:''):'Les deux parties du motif ne sont pas encore à plat.';break;
+  s+='<defs><clipPath id="foldLeft"><rect x="56" y="44" width="104" height="83"/></clipPath><clipPath id="foldRight"><rect x="160" y="44" width="104" height="83"/></clipPath></defs>';
+  s+=paper(56,44,104,83)+'<g clip-path="url(#foldLeft)">'+symbol(e.mark,160,84,38,red)+'</g>';
+  s+='<g transform="rotate('+ang+' 160 85)">'+paper(160,44,104,83)+'<g clip-path="url(#foldRight)">'+symbol(e.mark,160,84,38,red)+'</g>'+t(211,118,e.detail||'',10,wood)+'</g>'+line(160,45,160,126,'#a58c64',1.5);
+  observation=v===2?'Motif réuni : '+e.mark+(e.detail?' · '+e.detail:''):'Les deux parties du motif forment un pli.';break;
  }
+
  }
  return {observation,svg:'<svg class="inspection-art" viewBox="0 0 320 178" role="img" aria-label="'+esc(observation)+'" xmlns="http://www.w3.org/2000/svg"><defs><filter id="opticalblur"><feGaussianBlur stdDeviation="'+(v===0?5:3)+'"/></filter><linearGradient id="deskshade" x2="0" y2="1"><stop stop-color="#f6efd9"/><stop offset="1" stop-color="#e0cfaa"/></linearGradient></defs><rect width="320" height="178" rx="8" fill="url(#deskshade)"/>'+s+'</svg>'};
 }
