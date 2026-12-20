@@ -2,17 +2,21 @@
 
 Jeu d'enquête et d'observation 3D cosy pour mobile, situé au guichet des objets trouvés de la gare japonaise fictive d'Aoba. Le joueur inspecte les objets oubliés, écoute ou lit les témoignages courts de voyageurs et identifie leur propriétaire.
 
-## Version jouable existante
+## Reprise du projet
+
+**Lire [la passation du 20 décembre 2026](docs/HANDOFF.md) en premier.** La version web en cours est [la préversion GitHub Pages](https://goldaj.github.io/object-inspector/) sur `feat/quai13-three-travelers`. La version privée ci-dessous est historique et distincte.
+
+## Version jouable historique (Site privé)
 
 - [Ouvrir Quai 13, édition 3](https://quai-13-gare-aoba.mellowclover8.chatgpt.site/)
 - [Accès direct au niveau 5](https://quai-13-gare-aoba.mellowclover8.chatgpt.site/?edition=3&niveau=5)
 - Déploiement historique du 7 décembre 2026 ; accès privé via ChatGPT. Le lien n'est pas une distribution publique autonome.
 
-La dernière édition publiée a été annoncée avec 16 familles d'objets, 80 dossiers, cinq difficultés, un zoom tactile jusqu'à ×5,5 et une progression sauvegardée. Elle contient encore l'ancienne logique Expert à huit voyageurs ; la nouvelle règle de difficulté (trois voyageurs maximum, texte court) n'est pas encore implémentée.
+Cette édition historique a été annoncée avec 16 familles d'objets, 80 dossiers, cinq difficultés, un zoom tactile jusqu'à ×5,5 et une progression sauvegardée. Elle contient encore l'ancienne logique Expert à huit voyageurs ; la nouvelle règle de difficulté (trois voyageurs maximum, texte court) a depuis été implémentée sur la préversion GitHub Pages, pas sur le Site privé.
 
-## État du dépôt
+## Provenance historique de l’édition 3
 
-**Export de l'édition 3 disponible.** Le code, les médias et le livrable reprennent la révision Site `5b66c2922997d4c107809884732ed02610616e65`. La configuration privée d'hébergement n'est pas exportée. La copie ne redéploie pas le Site et ne change pas les règles de jeu.
+**Export de l'édition 3 disponible.** Le code, les médias et le livrable reprennent la révision Site `5b66c2922997d4c107809884732ed02610616e65`. La configuration privée d'hébergement n'est pas exportée. L’import initial ne redéployait pas le Site et ne changeait pas les règles du jeu ; le code de la branche active a depuis évolué.
 
 - [Instructions pour les agents](AGENTS.md)
 - [Conception du jeu et backlog](docs/game-design.md)
@@ -35,9 +39,9 @@ python3 -m http.server 8000 --directory dist
 
 Ouvrir http://localhost:8000. Il faut servir les fichiers en HTTP, et non ouvrir `index.html` avec `file://`, car le jeu utilise des modules JavaScript et un service worker.
 
-## Livrable web
+## Livrable web historique
 
-Télécharger [quai13-edition3-web.zip](releases/quai13-edition3-web.zip) et extraire l’archive. Servir son dossier racine avec `python3 -m http.server 8000`. L’archive peut également être déposée sur un hébergement HTTPS de fichiers statiques. Ce n’est ni un APK ni un paquet natif iOS.
+Pour l’édition historique, télécharger [quai13-edition3-web.zip](releases/quai13-edition3-web.zip) et extraire l’archive. Servir son dossier racine avec `python3 -m http.server 8000`. L’archive peut également être déposée sur un hébergement HTTPS de fichiers statiques. Ce n’est ni un APK ni un paquet natif iOS.
 
 ## Vérifier et modifier
 

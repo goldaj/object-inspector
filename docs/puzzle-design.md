@@ -32,6 +32,8 @@ Chaque dossier : identifiant stable, niveau 1–5, famille/asset, candidats (max
 
 ## Dossiers visuels Expert — branche trois voyageurs
 
+Historique des lots : les états intermédiaires ci-dessous ont été dépassés par les mises à jour successives. Pour l’état actuel vérifié, consulter [la passation](HANDOFF.md).
+
 Les 16 familles Expert disposent désormais de deux échantillons personnels dessinés pour les particularités 7 et 8 du modèle réel. Les 48 personnages (portraits SVG provisoires) racontent brièvement la provenance de leurs pièces : calques, empreintes, gabarits, chutes de matériau ou croquis d'entretien. Le texte ne donne pas les valeurs des preuves. Les quatre niveaux précédents gardent leurs dépositions textuelles.
 
 Audit des trois pilotes :

@@ -1,5 +1,7 @@
 # Livrable et migration
 
+**Version web active (20 décembre 2026)** : voir [la passation](HANDOFF.md) pour le commit déployé, les pipelines, les tests et la procédure de reprise actuelle. Les sections suivantes documentent l’import historique de l’édition 3, non l’état de la branche active.
+
 ## Édition existante
 - Site privé : https://quai-13-gare-aoba.mellowclover8.chatgpt.site/
 - Édition 3, publication confirmée le 7 décembre 2026.

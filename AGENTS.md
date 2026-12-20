@@ -1,7 +1,7 @@
 # Instructions aux agents — Object Inspector
 
 ## Mission
-Maintenir et développer le jeu existant **Quai 13 : Objets trouvés**, jeu d'enquête et d'observation 3D cosy pour mobile dans la gare japonaise fictive d'Aoba. Lire README.md, docs/game-design.md, docs/puzzle-design.md et docs/delivery.md avant tout travail. Les décisions de Jason/Goldaj priment. Ne pas remplacer le jeu par un prototype ou une réécriture sans accord. Importer les sources, assets et livrable authentiques dès que l'accès est rétabli. Ne pas présenter une spécification comme une fonctionnalité livrée.
+Maintenir et développer le jeu existant **Quai 13 : Objets trouvés**, jeu d'enquête et d'observation 3D cosy pour mobile dans la gare japonaise fictive d'Aoba. Lire d’abord [la passation actuelle](docs/HANDOFF.md), puis README.md, docs/game-design.md, docs/puzzle-design.md et docs/delivery.md avant tout travail. Les décisions de Jason/Goldaj priment. Ne pas remplacer le jeu par un prototype ou une réécriture sans accord. Importer les sources, assets et livrable authentiques dès que l'accès est rétabli. Ne pas présenter une spécification comme une fonctionnalité livrée.
 
 ## Exigences impératives
 - Pas d'horreur. Direction artistique soignée, objets réalistes et détaillés, assets originaux ou aux droits commerciaux vérifiés. Éviter les primitives grossières.
@@ -20,10 +20,10 @@ Maintenir et développer le jeu existant **Quai 13 : Objets trouvés**, jeu d'en
 3. Séparer si possible données des énigmes, rendu, interactions et progression, sans réécriture gratuite. Préserver les identifiants de sauvegarde ou migrer avec tests.
 4. Pour chaque changement, tester la cohérence des dossiers, la solution unique, la visibilité des preuves, le build, le portrait mobile, les gestes tactiles, les erreurs/restitutions et la reprise de partie. Vérifier la difficulté réelle par essais utilisateurs ; tester sur un téléphone Android physique avant de qualifier le produit de commercialisable.
 5. Mettre à jour README et docs, indiquer ce qui est réalisé/à faire et les tests réellement exécutés. Ne jamais prétendre qu'un build est publié sans confirmation.
-6. Préserver le site existant. Une release doit référencer un commit et un livrable reproductible. Utiliser main comme branche stable ; workflow develop à établir après import, sans créer de branche inutile maintenant.
+6. Préserver le site existant. Une release doit référencer un commit et un livrable reproductible. Utiliser main comme branche stable et conserver la branche feat/quai13-three-travelers pour la préversion web active ; ne pas fusionner ni changer de branche de publication sans décision du propriétaire.
 
 ## Priorités
-P0 : importer le vrai jeu ; retirer le surplus de texte et de candidats ; recalibrer les cinq niveaux. P1 : enrichir les objets et les preuves indirectes, portraits, style, couleurs, noms/initiales cachés et validation. P2 : polish mobile, accessibilité, performances et distribution.
+P0 : playtest humain des cinq niveaux et essai sur téléphone physique ; corriger les problèmes ou ambiguïtés constatés. P1 : améliorer la profondeur des indices et mécaniques, notamment les interactions 3D si validées. P2 : polish mobile, accessibilité, performances, licences et distribution. Import, limitation à trois voyageurs, portraits et diversification des 64 dossiers sont livrés sur la préversion ; voir la passation pour les preuves et limites.
 
 
 ## Socle commun des agents
