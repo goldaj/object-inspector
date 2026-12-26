@@ -32,3 +32,7 @@ Lorsque le référentiel privé du propriétaire est accessible via un accès au
 
 ## Décision produit du 19 décembre — déduction implicite
 Le propriétaire rejette les énigmes limitées à des affirmations explicitement vérifiables sur l'objet. Concevoir de véritables enquêtes : apparence des personnages, vêtements, accessoires, habitudes et témoignages courts constituent des indices implicites à rapprocher des traces physiques. Prévoir des hypothèses alternatives plausibles et des contre-indices accessibles ; aucune déduction fondée sur stéréotypes. Les niveaux supérieurs exigent des rapprochements indépendants et une histoire causale, pas davantage de texte. Tester unicité logique et visibilité réelle, puis difficulté auprès de joueurs. Ne pas présenter les exemples de conception comme des énigmes jouables.
+
+## Contrôle facultatif · Contrôler le manifeste et les trois icônes de Quai 13
+
+Lire [le journal](docs/CHATGPT_PROJECT_HISTORY.md) et [le guide de reproduction](PROJECT_TOOLKIT.md). Conserver le témoin local autonome et vérifier la parité avant de modifier la révision du toolkit.
