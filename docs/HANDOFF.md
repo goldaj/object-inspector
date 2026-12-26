@@ -70,3 +70,7 @@ SCREENSHOT_DIR=audit-screens node tests/casework-browser.cjs
 4. Polish tactile, accessibilité et performance sur appareils réels ; revoir les contrastes et les commandes des vues composites. Inventorier les licences et coûts, préparer la distribution web et la stratégie de merge vers la branche stable avec le propriétaire.
 
 Pour chaque lot : contrôler la branche, modifier les dossiers et vues concernés, renouveler le cache au besoin, exécuter les tests, documenter le changement et les limites, pousser proprement, vérifier le workflow et le déploiement avant de les annoncer. Mettre à jour cette passation avec le commit fonctionnel et les preuves de validation.
+
+## 26 décembre 2026 — contrôle PWA
+
+Lire le [journal partiel](CHATGPT_PROJECT_HISTORY.md) puis le [guide](../PROJECT_TOOLKIT.md). L’outillage est extérieur à dist. Vérifier les deux workflows du SHA fusionné sur la branche de prévisualisation avant de confirmer l’état de Pages. Le site privé reste séparé.

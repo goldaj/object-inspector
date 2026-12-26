@@ -60,3 +60,5 @@ La branche `feat/quai13-three-travelers` contient la préversion web à trois vo
 La préversion contient 80 dossiers : 16 Averti, 16 Spécialiste, 16 Enquêteur et 16 Orfèvre réécrits avec des preuves et récits spécifiques ; les 16 Expert de génération 5 sont conservés. Les 22 mécanismes de vue rapprochée peuvent être associés au sein d'une enquête composite (23 types de dossier/vue). La version 6 conserve les anciennes énigmes en cours, les lettres, le carnet et les choix ; seule une nouvelle enquête utilise la nouvelle génération.
 
 Pour tester : `npm test` (18 tests de logique et régression) ; les workflows exécutent aussi `tests/browser-smoke.cjs` et `tests/casework-browser.cjs` aux résolutions 390×844 et 1280×800. Les captures d'audit sont dans les artefacts du workflow Web v4 checks. Les vues rapprochées illustrées sont indépendantes des modèles 3D historiques. Voir [les dossiers et leurs règles](docs/puzzle-design.md).
+
+Le [contrôle facultatif du manifeste et des icônes](PROJECT_TOOLKIT.md) s’exécute hors ligne. Les tests de jeu restent autonomes.
